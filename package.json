@@ -16,7 +16,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "capture:payloads": "node scripts/capture-payloads.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
