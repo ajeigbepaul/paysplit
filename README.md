@@ -71,3 +71,8 @@ Details:
 - [API-FINDINGS.md](docs/API-FINDINGS.md): API behaviour that shapes the build.
 - [FIGMA-GAPS.md](docs/FIGMA-GAPS.md): missing designs, inconsistencies and deliberate deviations.
 - [docs/README.md](docs/README.md): index of all decisions (ADRs and the decision log).
+
+## Design system and deviations
+
+- Tokens live in [`src/styles/tokens.css`](src/styles/tokens.css); primitives in [`src/components/ui`](src/components/ui). Every component and state is on the living style guide at **`/design-system`** (not indexed).
+- **Design deviations** from Figma are deliberate and listed in [FIGMA-GAPS.md](docs/FIGMA-GAPS.md). The main one is contrast (G-14): the primary button keeps its Primary 500 fill with a Primary 850 label (5.07:1), and links, muted text and status text use darker shades of the Figma hues ([ADR-0007](docs/adr/0007-ui-stack-and-design-tokens.md), [ADR-0013](docs/adr/0013-design-token-amendments.md)).
