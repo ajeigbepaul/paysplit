@@ -11,7 +11,7 @@ import { clearSession, getSession } from "@/lib/session";
  * - Only customer GET endpoints in `BFF_ALLOWLIST` are reachable; `/admin/*` and unknown
  *   paths are 404. Only allowlisted query parameters are forwarded.
  * - GET has no side effects upstream, so this route is not a CSRF target. Mutations go
- *   through Server Actions (ADR-0013).
+ *   through Server Actions (ADR-0014).
  * - Under Cache Components a GET Route Handler that reads the request runs at request
  *   time; there is no `dynamic` segment config to set (it was removed in 16.0).
  */

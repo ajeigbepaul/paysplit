@@ -1,4 +1,4 @@
-# ADR-0013: Auth mutations are Server Actions, not `/api/auth/*` route handlers
+# ADR-0014: Auth mutations are Server Actions, not `/api/auth/*` route handlers
 
 - **Status:** Accepted
 - **Date:** 2026-12-02

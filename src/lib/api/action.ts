@@ -6,7 +6,7 @@ import { ApiError, type FieldErrors } from "./errors";
 import { APP_ERROR_CODES, getErrorCode, getErrorCopy, type ErrorContext } from "./error-messages";
 
 /**
- * The one shape every Server Action follows (ADR-0003 §4, ADR-0005 §2, ADR-0013):
+ * The one shape every Server Action follows (ADR-0003 §4, ADR-0005 §2, ADR-0014):
  * validate → authenticate → call upstream → map errors → return a typed result.
  *
  * Actions **never retry**: money POSTs have no idempotency keys upstream (A13).

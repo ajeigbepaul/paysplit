@@ -1,6 +1,6 @@
 # ADR-0003: Backend-for-Frontend with an httpOnly session cookie
 
-- **Status:** Accepted; §1 and §5 amended by [ADR-0013](0013-auth-mutations-as-server-actions.md) (auth mutations are Server Actions, not route handlers)
+- **Status:** Accepted; §1 and §5 amended by [ADR-0014](0014-auth-mutations-as-server-actions.md) (auth mutations are Server Actions, not route handlers)
 - **Date:** 2026-12-02
 - **Related:** ADR-0002 (framework), [API findings A1–A4, A12](../API-FINDINGS.md), Brief §3 ("Sessions/tokens handled sensibly on the client; no secrets exposed")
 
@@ -15,7 +15,7 @@
 
 The Next.js server acts as a **BFF (Backend-for-Frontend)**. The browser only talks to our own origin, and **the JWT never reaches browser JavaScript**.
 
-1. _(Superseded by ADR-0013: these are Server Actions in `features/auth/actions.ts`.)_ **Auth route handlers** under `app/api/auth/*`: `login`, `signup`, `verify-email`, `resend-code`, `set-password`, `logout`, `change-password`, `forgot`, `verify-reset-code`, `reset-password`.
+1. _(Superseded by ADR-0014: these are Server Actions in `features/auth/actions.ts`.)_ **Auth route handlers** under `app/api/auth/*`: `login`, `signup`, `verify-email`, `resend-code`, `set-password`, `logout`, `change-password`, `forgot`, `verify-reset-code`, `reset-password`.
    - Each calls upstream and then sets or clears cookies.
    - Responses carry user and onboarding data, never tokens.
 2. **Cookies:**
@@ -35,7 +35,7 @@ The Next.js server acts as a **BFF (Backend-for-Frontend)**. The browser only ta
    - Streams `text/csv` with `Content-Disposition` for statement export.
    - Upstream 401 → clears the cookie and returns 401; the client then redirects to `/login?next=…`.
    - Because it's GET-only and the GET endpoints don't change anything, it isn't a CSRF target.
-   - _(Superseded by ADR-0013: there are no state-changing route handlers; Server Actions get Next's built-in Origin check.)_ The auth route handlers (step 1) **do** change state, so they check that the `Origin` matches the host and that the custom `x-paysplit-csrf: 1` header is present, on top of `SameSite=Lax`.
+   - _(Superseded by ADR-0014: there are no state-changing route handlers; Server Actions get Next's built-in Origin check.)_ The auth route handlers (step 1) **do** change state, so they check that the `Origin` matches the host and that the custom `x-paysplit-csrf: 1` header is present, on top of `SameSite=Lax`.
 6. **Route protection** in `proxy.ts` (Next 16's rename of `middleware.ts`; confirmed in ADR-0002):
    - No `ps_session` on app routes → redirect to `/login?next=`.
    - Session present on auth routes → redirect to `/dashboard`.

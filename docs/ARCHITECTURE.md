@@ -38,7 +38,7 @@ flowchart LR
 | Concern                   | Choice                                                                                                                | ADR                                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework                 | Next.js **16.4.x**, React **19.3**, TypeScript strict, Turbopack                                                      | [0002](adr/0002-framework-nextjs-16.md)                                                                                                             |
-| Session and security      | BFF, httpOnly cookie, Server Actions (auth included), GET-only proxy, CSP                                             | [0003](adr/0003-bff-session-httponly-cookie.md), [0013](adr/0013-auth-mutations-as-server-actions.md), [0011](adr/0011-hosting-and-environments.md) |
+| Session and security      | BFF, httpOnly cookie, Server Actions (auth included), GET-only proxy, CSP                                             | [0003](adr/0003-bff-session-httponly-cookie.md), [0014](adr/0014-auth-mutations-as-server-actions.md), [0011](adr/0011-hosting-and-environments.md) |
 | Money                     | Integer kobo, `lib/money.ts`                                                                                          | [0004](adr/0004-money-as-integer-kobo.md)                                                                                                           |
 | Data and caching          | Cache Components (`'use cache'` for reference data only), Suspense streaming, TanStack Query v5 for interactive views | [0005](adr/0005-data-fetching-and-caching.md)                                                                                                       |
 | Validation                | Zod 4 for API responses and forms; React Hook Form                                                                    | [0006](adr/0006-runtime-validation-zod.md)                                                                                                          |
@@ -70,7 +70,7 @@ flowchart LR
 3. Success → `refresh()` (and `updateTag` if the private-cache optimisation is on) → returns `{ ok: true, data }`. The client invalidates the matching TanStack keys and shows a toast.
 4. Failure → `ApiError` → `{ ok: false, error: { code, message, status?, fieldErrors?, retryAfterSeconds? } }`, with copy and the form field from `lib/api/error-messages.ts`. The form shows the field error or an alert. An upstream 401 also clears the session. **No automatic retry.**
 
-### 3.3 Authentication ([ADR-0003](adr/0003-bff-session-httponly-cookie.md), [ADR-0012](adr/0012-prd-first-for-missing-design-and-signup-password.md), [ADR-0013](adr/0013-auth-mutations-as-server-actions.md))
+### 3.3 Authentication ([ADR-0003](adr/0003-bff-session-httponly-cookie.md), [ADR-0012](adr/0012-prd-first-for-missing-design-and-signup-password.md), [ADR-0014](adr/0014-auth-mutations-as-server-actions.md))
 
 Every auth mutation (login, signup, verify + set password, resend, forgot / verify-reset-code / reset, logout, change password) is a **Server Action**; there are no `/api/auth/*` route handlers. Next's built-in Server Action Origin check replaces the hand-written CSRF header check. Cookies are written only through `lib/session.ts`, and the token is tainted (`experimental_taintUniqueValue`) so it can't be passed to a Client Component.
 
@@ -118,7 +118,7 @@ src/
     (app)/destinations/(wallets|beneficiaries) · destinations/wallets/[id] · destinations/beneficiaries/[id]
     (app)/split-rules · split-rules/history · split-rules/history/[id]
     (app)/transactions · transactions/[id] · notifications · settings
-    api/bff/[...path]/route.ts              GET-only BFF (no /api/auth: auth is Server Actions, ADR-0013)
+    api/bff/[...path]/route.ts              GET-only BFF (no /api/auth: auth is Server Actions, ADR-0014)
     providers.tsx                           QueryClientProvider (+ devtools in dev)
     error.tsx · not-found.tsx · global-error.tsx
   proxy.ts                                  Cookie-presence redirects
@@ -164,7 +164,7 @@ tests/e2e/                   Playwright + axe
   - axe runs in CI.
 - **Security:**
   - The JWT never reaches JavaScript.
-  - All mutations, auth included, are Server Actions, which Next rejects when the `Origin` host doesn't match (ADR-0013). There is no state-changing route handler.
+  - All mutations, auth included, are Server Actions, which Next rejects when the `Origin` host doesn't match (ADR-0014). There is no state-changing route handler.
   - The token is tainted (`experimental.taint`), so React refuses to pass it to a Client Component.
   - The GET-only proxy uses an allowlist and blocks admin paths.
   - CSP with nonces and security headers.
