@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 
 import { Toaster } from "@/components/ui/toaster";
 
+import { Providers } from "./providers";
+
 import "./globals.css";
 
 // Inter is the only family (FIGMA-GAPS I-10). Variable font, self-hosted by next/font.
@@ -25,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        {children}
+        <Providers>{children}</Providers>
         <Toaster />
       </body>
     </html>

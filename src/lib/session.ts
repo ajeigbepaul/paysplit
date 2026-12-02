@@ -45,26 +45,6 @@ export function setupCookieOptions(): CookieOptions {
 }
 
 // ---------------------------------------------------------------------------
-// Taint: a defence-in-depth guard so the token can never be passed to a Client
-// Component, even by mistake. Needs `experimental.taint` (React's experimental
-// channel); elsewhere (tests, stable React) the API is absent and this is a no-op.
-// ---------------------------------------------------------------------------
-
-type TaintUniqueValue = (message: string, lifetime: object, value: string) => void;
-
-const taintUniqueValue = (React as unknown as { experimental_taintUniqueValue?: TaintUniqueValue })
-  .experimental_taintUniqueValue;
-
-/** Marks `token` as unpassable to the client while `lifetime` is alive. */
-export function taintToken(token: string, lifetime: object): void {
-  taintUniqueValue?.(
-    "The PaySplit access token must never be sent to the browser (ADR-0003).",
-    lifetime,
-    token,
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Reading
 // ---------------------------------------------------------------------------
 
@@ -79,9 +59,7 @@ export const getSession = React.cache(async (): Promise<Session | null> => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
-  const session: Session = Object.freeze({ token });
-  taintToken(token, session);
-  return session;
+  return Object.freeze({ token });
 });
 
 // ---------------------------------------------------------------------------

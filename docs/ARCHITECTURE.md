@@ -72,7 +72,7 @@ flowchart LR
 
 ### 3.3 Authentication ([ADR-0003](adr/0003-bff-session-httponly-cookie.md), [ADR-0012](adr/0012-prd-first-for-missing-design-and-signup-password.md), [ADR-0014](adr/0014-auth-mutations-as-server-actions.md))
 
-Every auth mutation (login, signup, verify + set password, resend, forgot / verify-reset-code / reset, logout, change password) is a **Server Action**; there are no `/api/auth/*` route handlers. Next's built-in Server Action Origin check replaces the hand-written CSRF header check. Cookies are written only through `lib/session.ts`, and the token is tainted (`experimental_taintUniqueValue`) so it can't be passed to a Client Component.
+Every auth mutation (login, signup, verify + set password, resend, forgot / verify-reset-code / reset, logout, change password) is a **Server Action**; there are no `/api/auth/*` route handlers. Next's built-in Server Action Origin check replaces the hand-written CSRF header check. Cookies are written only through `lib/session.ts`. The token stays behind `server-only` modules and is never returned from an action or loader.
 
 ```mermaid
 sequenceDiagram
@@ -165,7 +165,7 @@ tests/e2e/                   Playwright + axe
 - **Security:**
   - The JWT never reaches JavaScript.
   - All mutations, auth included, are Server Actions, which Next rejects when the `Origin` host doesn't match (ADR-0014). There is no state-changing route handler.
-  - The token is tainted (`experimental.taint`), so React refuses to pass it to a Client Component.
+  - The token lives only in `server-only` modules (`lib/session.ts`, `lib/api/server-client.ts`) and is never returned to the client. (`experimental.taint` was tried and removed because it moves the app to React's experimental channel.)
   - The GET-only proxy uses an allowlist and blocks admin paths.
   - CSP with nonces and security headers.
   - BVN/NIN and account numbers are masked.

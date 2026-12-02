@@ -19,7 +19,7 @@ All auth mutations (login, signup, verify email + set password, resend code, the
 - **Public actions** (`createAction(schema, handler, { auth: "public" })`) run without a session: login, signup, verify, resend, forgot, verify-reset-code, reset.
 - **Session actions** (the default) re-read the session cookie: logout, change password.
 - Cookies are written only through `lib/session.ts` (`setSession`, `clearSession`, `setSetupToken`, `clearSetupToken`), with the flags from ADR-0003 §2.
-- Every action returns `{ ok: true, data } | { ok: false, error: { code, message, status?, fieldErrors?, retryAfterSeconds? } }`. Tokens are never part of `data` (and are tainted with `experimental_taintUniqueValue` as a second guard).
+- Every action returns `{ ok: true, data } | { ok: false, error: { code, message, status?, fieldErrors?, retryAfterSeconds? } }`. Tokens are never part of `data`. (A second guard using `experimental_taintUniqueValue` was tried and removed, because it moves the app to React's experimental channel; see the decision log.)
 - Actions **never retry** (A13) and let Next's `redirect()` through (`unstable_rethrow`).
 - The BFF route (`app/api/bff/[...path]`) stays **GET-only**, so the app has no state-changing route handler, and the custom `x-paysplit-csrf` header from ADR-0003 §5 is dropped.
 

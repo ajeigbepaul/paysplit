@@ -12,8 +12,7 @@ const ReactQueryDevtools =
     : () => null;
 
 /**
- * Client-side providers. The root layout wraps the app in this (wired by the lead,
- * outside Phase 2). One QueryClient per server render, one singleton in the browser.
+ * Client-side providers, mounted by the root layout. One QueryClient per server render, one singleton in the browser.
  */
 export function Providers({ children }: { children: ReactNode }) {
   // useState keeps the client stable if React suspends during the first render.
