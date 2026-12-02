@@ -49,7 +49,10 @@ export const setPasswordRequestSchema = z
 export const loginRequestSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Enter your password"),
-  rememberMe: z.boolean().default(false),
+  rememberMe: z
+    .union([z.boolean(), z.literal("true"), z.literal("false"), z.literal("on")])
+    .default(false)
+    .transform((value) => value === true || value === "true" || value === "on"),
 });
 
 /** `POST /auth/password/change` (ChangePasswordDto). */

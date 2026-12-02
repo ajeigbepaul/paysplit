@@ -54,6 +54,7 @@ export const config = {
     "/transactions/:path*",
     "/notifications/:path*",
     "/settings/:path*",
+    "/welcome/:path*",
     "/login/:path*",
     "/signup/:path*",
     "/forgot-password/:path*",

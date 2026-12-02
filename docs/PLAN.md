@@ -3,6 +3,12 @@
 > Talent Nation · Frontend Engineer take-home · Timebox 2 days · **Deadline: 2026-12-04 10:54**
 > Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · Decisions: [ADRs](README.md#architecture-decision-records) · Findings: [API](API-FINDINGS.md), [Figma](FIGMA-GAPS.md)
 
+## Current status
+
+- **Complete:** Phases 0–2, including the shared eligibility foundation.
+- **In progress:** Phase 3 auth flows are implemented, including a sign-out confirmation on the temporary dashboard route. The app shell is still ahead.
+- **Next:** Build the Phase 4 app shell and KYC flow, then replace the temporary dashboard with the Phase 5 dashboard and setup experience.
+
 ## Deliverables (Talent Nation checklist)
 
 - [ ] **Public** GitHub repo with a README (setup, how to run, approach)

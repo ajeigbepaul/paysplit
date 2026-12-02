@@ -18,6 +18,7 @@ describe("proxy.ts (ADR-0003 §6)", () => {
     "/transactions",
     "/notifications",
     "/settings",
+    "/welcome",
   ])("redirects %s to login without a session", (path) => {
     const response = run(`${path}?tab=2`);
     expect(response.status).toBe(307);

@@ -2,7 +2,7 @@
 
 The web app for **PaySplit**, a fintech product that automatically splits a user's salary into savings wallets and transfers to beneficiaries, using rules the user defines. It is built for the Talent Nation Frontend Engineer assessment and runs against the provided PaySplit API.
 
-> **Status:** in progress. Phase 0 (scaffold and tooling) is done. See the [delivery plan](docs/PLAN.md).
+> **Status:** in progress. Phases 0–2 and the core Phase 3 authentication flows are implemented. The app shell and product screens remain; see the [delivery plan](docs/PLAN.md).
 
 - **Live URL:** _added in Phase 11_
 - **Demo video:** _added in Phase 11_

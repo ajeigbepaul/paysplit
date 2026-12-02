@@ -17,6 +17,7 @@ export const APP_ROUTE_PREFIXES = [
   "/transactions",
   "/notifications",
   "/settings",
+  "/welcome",
 ] as const;
 
 /** Routes for signed-out users. */
