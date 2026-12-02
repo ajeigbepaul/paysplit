@@ -1,8 +1,44 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "../styles/tokens.css";
 
-/* Design tokens from Figma are added in Phase 1 (src/styles/tokens.css, ADR-0007). */
+/* Base typography and accessibility defaults (ADR-0007, FIGMA-GAPS G-15). */
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
 
-body {
-  background: #ffffff;
-  color: #171717;
+  body {
+    @apply bg-surface font-sans text-md text-text antialiased;
+  }
+
+  ::placeholder {
+    color: var(--color-text-subtle);
+    opacity: 1;
+  }
+
+  /*
+   * One focus style for every interactive element: a 2 px Primary 700 ring
+   * with a 2 px gap (WCAG 2.4.7 / 2.4.11). Components may tighten the offset,
+   * never remove the ring.
+   */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Amounts (₦ values, percentages, table figures) use Tailwind's `tabular-nums`. */
+
+/* Respect reduced-motion for every transition and animation, Radix included. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
