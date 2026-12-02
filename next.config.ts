@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
+    // Lets lib/session.ts taint the API token so it can never reach a Client Component
+    // (defence in depth; ADR-0003). Note: this also switches the app directory to React's
+    // experimental channel.
+    taint: true,
     serverActions: {
       // KYC documents and selfie are ≤2 MB each; avatars are compressed to ≤4 MB (API-FINDINGS A9, A27).
       bodySizeLimit: "4mb",
