@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   changePasswordRequestSchema,
   loginRequestSchema,
-  signupFormSchema,
-  verifyEmailAndSetPasswordSchema,
+  setPasswordRequestSchema,
+  signupRequestSchema,
+  verifyCodeRequestSchema,
 } from "@/features/auth/schemas";
 import {
   createBeneficiaryRequestSchema,
@@ -51,29 +52,35 @@ describe("password rules (SetPasswordDto, ChangePasswordDto)", () => {
 });
 
 describe("auth forms", () => {
-  it("signup form requires matching passwords", () => {
-    const base = {
+  it("signup details are name and email only", () => {
+    const parsed = signupRequestSchema.parse({
       firstName: "Ada",
       lastName: "Okafor",
       email: "ada@example.com",
       password: STRONG,
-    };
-    expect(signupFormSchema.safeParse({ ...base, confirmPassword: STRONG }).success).toBe(true);
-    const mismatch = signupFormSchema.safeParse({ ...base, confirmPassword: "Other1!pass" });
-    expect(mismatch.error?.issues[0]?.path).toEqual(["confirmPassword"]);
+    });
+    expect(parsed).toEqual({ firstName: "Ada", lastName: "Okafor", email: "ada@example.com" });
   });
 
-  it("verify + set password needs a 6-digit code", () => {
-    const base = { email: "ada@example.com", password: STRONG, confirmPassword: STRONG };
-    expect(verifyEmailAndSetPasswordSchema.safeParse({ ...base, code: "123456" }).success).toBe(
-      true,
-    );
-    expect(verifyEmailAndSetPasswordSchema.safeParse({ ...base, code: "12345" }).success).toBe(
-      false,
-    );
-    expect(verifyEmailAndSetPasswordSchema.safeParse({ ...base, code: "12345a" }).success).toBe(
-      false,
-    );
+  it("email verification needs a 6-digit code", () => {
+    const email = "ada@example.com";
+    expect(verifyCodeRequestSchema.safeParse({ email, code: "123456" }).success).toBe(true);
+    expect(verifyCodeRequestSchema.safeParse({ email, code: "12345" }).success).toBe(false);
+    expect(verifyCodeRequestSchema.safeParse({ email, code: "12345a" }).success).toBe(false);
+  });
+
+  it("create password requires matching, strong passwords", () => {
+    expect(
+      setPasswordRequestSchema.safeParse({ password: STRONG, confirmPassword: STRONG }).success,
+    ).toBe(true);
+    const mismatch = setPasswordRequestSchema.safeParse({
+      password: STRONG,
+      confirmPassword: "Other1!pass",
+    });
+    expect(mismatch.error?.issues[0]?.path).toEqual(["confirmPassword"]);
+    expect(
+      setPasswordRequestSchema.safeParse({ password: "weak", confirmPassword: "weak" }).success,
+    ).toBe(false);
   });
 
   it("login defaults rememberMe to false and trims the email", () => {

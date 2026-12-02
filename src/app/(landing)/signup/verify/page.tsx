@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { AuthDialog } from "@/features/auth/components/auth-dialog";
 import { AuthDialogFallback } from "@/features/auth/components/auth-dialog-fallback";
-import { LandingScene } from "@/features/auth/components/landing-scene";
 import { SignupFallbackFlow } from "@/features/auth/components/signup-fallback-flow";
 import { getSetupToken } from "@/lib/session";
 
@@ -15,18 +14,16 @@ export default function VerifySignupPage({
   searchParams: Promise<{ email?: string | string[]; reason?: string | string[] }>;
 }) {
   return (
-    <LandingScene>
-      <Suspense
-        fallback={
-          <AuthDialogFallback
-            title="Check your email"
-            description="Enter the code we sent to finish creating your account."
-          />
-        }
-      >
-        <VerifySignupDialog searchParams={searchParams} />
-      </Suspense>
-    </LandingScene>
+    <Suspense
+      fallback={
+        <AuthDialogFallback
+          title="Check your email"
+          description="Enter the code we sent to finish creating your account."
+        />
+      }
+    >
+      <VerifySignupDialog searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -41,14 +38,8 @@ async function VerifySignupDialog({
   const hasSetupToken = Boolean(await getSetupToken());
 
   return (
-    <AuthDialog
-      title={hasSetupToken ? "Create your password" : "Check your email"}
-      description={
-        hasSetupToken
-          ? "Your email is verified. Set a password to finish."
-          : "Enter the code we sent to finish creating your account."
-      }
-    >
+    // Each step renders its own header (VerifyEmailStep / CreatePasswordStep).
+    <AuthDialog>
       <SignupFallbackFlow email={email} hasSetupToken={hasSetupToken} reason={reason} />
     </AuthDialog>
   );

@@ -30,6 +30,8 @@ export interface DialogContentProps extends React.ComponentProps<typeof DialogPr
   /** Hide the top-right close button (e.g. a blocking step). Esc still closes unless prevented. */
   hideClose?: boolean;
   size?: "sm" | "md" | "lg";
+  /** Extra classes for the backdrop, e.g. the auth modals' darker glass overlay. */
+  overlayClassName?: string;
 }
 
 const sizes = { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl" } as const;
@@ -43,11 +45,12 @@ export function DialogContent({
   children,
   hideClose = false,
   size = "md",
+  overlayClassName,
   ...props
 }: DialogContentProps) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         className={cn(
           "fixed z-50 flex flex-col gap-5 overflow-y-auto bg-surface-raised p-6 text-text shadow-modal outline-none",

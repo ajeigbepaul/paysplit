@@ -21,8 +21,8 @@ export function Money({
   const toneClass =
     tone === "auto" && value !== 0
       ? value > 0
-        ? "text-success-text"
-        : "text-error-text"
+        ? "text-amount-credit"
+        : "text-amount-debit"
       : undefined;
   return (
     <span className={cn("tabular-nums", toneClass, className)}>

@@ -58,8 +58,7 @@ describe("Button", () => {
 
   it("maps the Figma 'outline' name onto the secondary variant", () => {
     render(<Button variant="outline">Previous</Button>);
-    expect(screen.getByRole("button", { name: "Previous" }).className).toContain(
-      "border-primary-600",
-    );
+    // Figma "Outline" is borderless with a Primary 500 label.
+    expect(screen.getByRole("button", { name: "Previous" }).className).toContain("text-brand");
   });
 });

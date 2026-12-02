@@ -207,7 +207,7 @@ export function OtpInput({
             onFocus={(e) => e.currentTarget.select()}
             className={cn(
               "size-12 rounded-input border border-border-input bg-surface-raised text-center text-xl font-semibold text-text tabular-nums shadow-xs sm:size-14",
-              "transition-colors hover:border-border-strong focus-visible:border-brand",
+              "transition-colors outline-none hover:border-border-strong focus:border-brand",
               "aria-[invalid=true]:border-error-text",
               "disabled:cursor-not-allowed disabled:bg-ink-50",
               digit && "border-brand",

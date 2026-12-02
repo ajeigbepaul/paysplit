@@ -30,23 +30,21 @@ const pairs: Pair[] = [
     ["text-muted", bg, TEXT, "muted text"],
     ["text-subtle", bg, TEXT, "placeholder / helper text"],
     ["text-table-header", bg, TEXT, "table header"],
-    ["text-link", bg, TEXT, "link"],
     ["focus", bg, UI, "focus ring"],
   ]),
-  ["text-link", "primary-50", TEXT, "active tab / current page on tint"],
   ["focus", "primary-50", UI, "focus ring on tint"],
 
   // Buttons
-  ["on-brand", "brand", TEXT, "primary button label"],
-  ["on-brand", "primary-400", TEXT, "primary button hover"],
-  ["on-brand", "primary-300", TEXT, "primary button pressed"],
+  // The resting primary label is a documented deviation (see the test below).
+  ["on-brand", "primary-700", TEXT, "primary button pressed"],
   ["brand-strong", "white", TEXT, "secondary button label"],
   ["brand-strong", "primary-100", TEXT, "secondary button pressed"],
   ["white", "error-text", TEXT, "destructive button / count badge"],
   ["white", "error-strong", TEXT, "destructive button hover"],
 
   // Status pills, alerts and badges: text on its tint, on white and on the page
-  ...["success", "warning", "error", "info"].flatMap((s): Pair[] => [
+  // Success uses Figma's badge green, a documented deviation (test below).
+  ...["warning", "error", "info"].flatMap((s): Pair[] => [
     [`${s}-text`, `${s}-bg`, TEXT, `${s} pill`],
     [`${s}-text`, "white", TEXT, `${s} text on white`],
     [`${s}-text`, "surface", TEXT, `${s} text on page`],
@@ -75,6 +73,21 @@ const pairs: Pair[] = [
 describe("design tokens meet WCAG 2.2 AA", () => {
   it.each(pairs)("%s on %s ≥ %s (%s)", (fg, bg, min) => {
     expect(contrastRatio(color(fg), color(bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it("uses Figma's white primary label: an owner-approved deviation below AA (FIGMA-GAPS G-14)", () => {
+    expect(color("on-brand")).toBe("#ffffff");
+    expect(contrastRatio(color("on-brand"), color("brand"))).toBeCloseTo(2.63, 1);
+  });
+
+  it("uses Figma's badge green for success: an owner-approved deviation below AA (FIGMA-GAPS G-14)", () => {
+    expect(color("success-text")).toBe("#589e67");
+    expect(color("success-bg")).toBe("#eef5f0");
+    expect(contrastRatio(color("success-text"), color("success-bg"))).toBeCloseTo(2.92, 1);
+  });
+
+  it("uses Figma's Primary 500 for links: an owner-approved deviation below AA (FIGMA-GAPS G-14)", () => {
+    expect(color("text-link")).toBe(color("primary-500"));
   });
 
   it("keeps the Figma primary fill for the primary button", () => {

@@ -10,12 +10,9 @@ import {
   resendCodeResponseSchema,
   resetPasswordFormSchema,
   sessionResponseSchema,
-  type SessionResponse,
   setPasswordRequestSchema,
-  signupFormSchema,
   signupRequestSchema,
   verifyCodeRequestSchema,
-  verifyEmailAndSetPasswordSchema,
   verifyEmailResponseSchema,
 } from "@/features/auth/schemas";
 import { ActionFailure, createAction } from "@/lib/api/action";
@@ -63,12 +60,17 @@ export async function loginAction(
   return result;
 }
 
+/**
+ * Signup step 1 of 3 (details). Step 2 verifies the emailed code (`verifySignupCodeAction`,
+ * which stores the setup token in an httpOnly cookie); step 3 sets the password with that
+ * token (`completeSetupPasswordAction`).
+ */
 const signup = createAction(
-  signupFormSchema,
+  signupRequestSchema,
   async ({ firstName, lastName, email }) => {
     await apiFetch(endpoints.auth.signup(), {
       method: "POST",
-      json: signupRequestSchema.parse({ firstName, lastName, email }),
+      json: { firstName, lastName, email },
     });
   },
   { auth: "public", errorContext: "signup" },
@@ -79,43 +81,6 @@ export async function signupAction(
   formData: FormData,
 ): Promise<AuthActionState> {
   return signup(formData);
-}
-
-const verifySignupAndSetPassword = createAction(
-  verifyEmailAndSetPasswordSchema,
-  async ({ email, code, password, confirmPassword }) => {
-    const { setupToken } = await apiFetch(endpoints.auth.verifyEmail(), {
-      method: "POST",
-      json: { email, code },
-      schema: verifyEmailResponseSchema,
-    });
-    await setSetupToken(setupToken);
-
-    let session: SessionResponse;
-    try {
-      session = await apiFetch(endpoints.auth.setPassword(), {
-        method: "POST",
-        json: { password, confirmPassword },
-        token: setupToken,
-        schema: sessionResponseSchema,
-      });
-    } catch {
-      throw new ActionFailure({
-        code: APP_ERROR_CODES.setupPasswordPending,
-        message: "Your email is verified. Create your password to finish setting up your account.",
-      });
-    }
-    await setSession(session.token, { rememberMe: false });
-    await clearSetupToken();
-  },
-  { auth: "public" },
-);
-
-export async function verifySignupAndSetPasswordAction(
-  _previous: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
-  return verifySignupAndSetPassword(formData);
 }
 
 const verifySignupCode = createAction(

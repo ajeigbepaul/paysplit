@@ -55,9 +55,9 @@ export const accents = [
 
 /** [name, background token + hex, text token + hex] */
 export const statusPairs = [
-  { name: "Success", bg: ["success-bg", "#ebf9ee"], text: ["success-text", "#217e38"] },
+  { name: "Success", bg: ["success-bg", "#eef5f0"], text: ["success-text", "#589e67"] },
   { name: "Warning", bg: ["warning-bg", "#fff4eb"], text: ["warning-text", "#b25300"] },
-  { name: "Error", bg: ["error-bg", "#ffebec"], text: ["error-text", "#d90004"] },
+  { name: "Error", bg: ["error-bg", "#f7eded"], text: ["error-text", "#af4b4b"] },
   { name: "Info", bg: ["info-bg", "#ebf6fe"], text: ["info-text", "#1f6493"] },
   { name: "Neutral", bg: ["neutral-bg", "#f2f4f7"], text: ["neutral-text", "#344054"] },
 ] as const satisfies readonly { name: string; bg: Swatch; text: Swatch }[];
@@ -87,10 +87,15 @@ export const walletAccents: Record<WalletColor, { base: string; bg: string; fg: 
 
 /** Key pairings shown on the style guide with their measured ratio. */
 export const contrastPairs = [
-  { label: "Primary button label (Primary 850 on Primary 500)", fg: "#0f324a", bg: "#33a7f5" },
-  { label: "Primary button hover (850 on 400)", fg: "#0f324a", bg: "#5cb9f7" },
-  { label: "Link / outline label (Primary 700 on white)", fg: "#1f6493", bg: "#ffffff" },
-  { label: "Destructive label (white on error-text)", fg: "#ffffff", bg: "#d90004" },
+  {
+    label: "Primary button label (white on Primary 500, Figma; below AA)",
+    fg: "#ffffff",
+    bg: "#33a7f5",
+  },
+  { label: "Primary button hover (white on 600)", fg: "#ffffff", bg: "#2986c4" },
+  { label: "Link (Primary 500 on white, Figma; below AA)", fg: "#33a7f5", bg: "#ffffff" },
+  { label: "Outline button label (Primary 700 on white)", fg: "#1f6493", bg: "#ffffff" },
+  { label: "Destructive label (white on error-text)", fg: "#ffffff", bg: "#af4b4b" },
   { label: "Body text on page surface", fg: "#171918", bg: "#f7f7f7" },
   { label: "Muted text (ink-600) on white", fg: "#475467", bg: "#ffffff" },
   { label: "Placeholder / helper (ink-500) on white", fg: "#667085", bg: "#ffffff" },

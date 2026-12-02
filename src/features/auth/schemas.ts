@@ -81,27 +81,6 @@ export const resetPasswordRequestSchema = z.object({
 // Forms (what the UI collects; Server Actions validate with these)
 // ---------------------------------------------------------------------------
 
-/** PRD FR-01 registration form: password collected up front, kept in tab memory (ADR-0012). */
-export const signupFormSchema = signupRequestSchema
-  .extend({ password: passwordSchema, confirmPassword: z.string() })
-  .refine(mustMatch("password", "confirmPassword"), {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
-
-/** OTP modal → `verifyEmailAndSetPassword` Server Action (ADR-0012 §2.3). */
-export const verifyEmailAndSetPasswordSchema = z
-  .object({
-    email: emailSchema,
-    code: otpCodeSchema,
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine(mustMatch("password", "confirmPassword"), {
-    message: "Passwords don't match",
-    path: ["confirmPassword"],
-  });
-
 /** Reset form adds a client-side confirmation the API doesn't take. */
 export const resetPasswordFormSchema = resetPasswordRequestSchema
   .extend({ confirmPassword: z.string() })
@@ -111,11 +90,9 @@ export const resetPasswordFormSchema = resetPasswordRequestSchema
   });
 
 export type SignupRequest = z.infer<typeof signupRequestSchema>;
-export type SignupForm = z.infer<typeof signupFormSchema>;
 export type LoginRequest = z.input<typeof loginRequestSchema>;
 export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
 export type ResetPasswordForm = z.infer<typeof resetPasswordFormSchema>;
-export type VerifyEmailAndSetPasswordInput = z.infer<typeof verifyEmailAndSetPasswordSchema>;
 
 // ---------------------------------------------------------------------------
 // Responses

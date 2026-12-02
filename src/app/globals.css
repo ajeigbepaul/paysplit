@@ -31,6 +31,22 @@
 
 /* Amounts (₦ values, percentages, table figures) use Tailwind's `tabular-nums`. */
 
+/*
+ * Figma "Landing Page" fill: two Primary 500 radial glows over a black → #121212
+ * linear gradient. Kept as one utility because Tailwind can't stack mixed gradients.
+ */
+@utility landing-backdrop {
+  background:
+    radial-gradient(37% 110% at 13% 115%, rgb(51 167 245 / 0.31) 0%, rgb(51 167 245 / 0) 100%),
+    radial-gradient(
+      31% 106% at 67% 112%,
+      rgb(51 167 245 / 0.23) 0%,
+      rgb(51 167 245 / 0.17) 45%,
+      rgb(51 167 245 / 0) 100%
+    ),
+    linear-gradient(90deg, var(--color-landing-base) 0%, var(--color-landing-ink) 100%);
+}
+
 /* Respect reduced-motion for every transition and animation, Radix included. */
 @media (prefers-reduced-motion: reduce) {
   *,

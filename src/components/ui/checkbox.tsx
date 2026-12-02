@@ -14,10 +14,11 @@ export function Checkbox({ className, ...props }: CheckboxProps) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "peer relative size-5 shrink-0 cursor-pointer rounded-xs border border-ink-500 bg-surface-raised shadow-xs",
+        // Figma "_Checkbox base": white, 1 px Gray/300 #D0D5DD, radius 4 (owner decision: Figma over 1.4.11, G-14).
+        "peer relative size-5 shrink-0 cursor-pointer rounded-xs border border-border-input bg-surface-raised shadow-xs",
         "after:absolute after:-inset-1 after:content-['']",
-        "hover:border-brand-strong data-[state=checked]:border-brand-strong data-[state=checked]:bg-brand-strong data-[state=checked]:text-white",
-        "data-[state=indeterminate]:border-brand-strong data-[state=indeterminate]:bg-brand-strong data-[state=indeterminate]:text-white",
+        "hover:border-brand data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=checked]:text-white",
+        "data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand data-[state=indeterminate]:text-white",
         "aria-[invalid=true]:border-error-text",
         "disabled:cursor-not-allowed disabled:bg-ink-50 disabled:opacity-60",
         className,

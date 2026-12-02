@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { AuthDialog } from "@/features/auth/components/auth-dialog";
 import { AuthDialogFallback } from "@/features/auth/components/auth-dialog-fallback";
 import { ForgotPasswordFlow } from "@/features/auth/components/forgot-password-flow";
-import { LandingScene } from "@/features/auth/components/landing-scene";
 
 export const metadata: Metadata = { title: "Reset your password" };
 
@@ -14,18 +13,16 @@ export default function ForgotPasswordPage({
   searchParams: Promise<{ email?: string | string[] }>;
 }) {
   return (
-    <LandingScene>
-      <Suspense
-        fallback={
-          <AuthDialogFallback
-            title="Reset your password"
-            description="We’ll help you get back into PaySplit."
-          />
-        }
-      >
-        <ForgotPasswordDialog searchParams={searchParams} />
-      </Suspense>
-    </LandingScene>
+    <Suspense
+      fallback={
+        <AuthDialogFallback
+          title="Reset your password"
+          description="We’ll help you get back into PaySplit."
+        />
+      }
+    >
+      <ForgotPasswordDialog searchParams={searchParams} />
+    </Suspense>
   );
 }
 

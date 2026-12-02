@@ -75,17 +75,18 @@
    * the page surface and on its own tint. Ratios: FIGMA-GAPS G-14.
    */
   --color-success: #34c759;
-  --color-success-bg: #ebf9ee;
-  --color-success-text: #217e38; /* AA-derived */
+  --color-success-bg: #eef5f0; /* Figma badge */
+  --color-success-text: #589e67; /* Figma badge text; 2.92:1 on its tint, below AA (owner decision, G-14) */
   --color-success-border: #bfeac9;
+  /* No warning/pending badge in Figma: these keep the derived orange (G-14). */
   --color-warning: #ff9538;
   --color-warning-bg: #fff4eb;
   --color-warning-text: #b25300; /* AA-derived */
   --color-warning-border: #ffd5b0;
   --color-error: #ff383c;
-  --color-error-bg: #ffebec;
-  --color-error-text: #d90004; /* AA-derived; also the destructive fill */
-  --color-error-strong: #ad0003; /* destructive hover/pressed */
+  --color-error-bg: #f7eded; /* Figma badge */
+  --color-error-text: #af4b4b; /* Figma badge text; 4.65:1 on its tint; also the destructive fill */
+  --color-error-strong: #8f3c3c; /* destructive hover/pressed (darker #AF4B4B) */
   --color-error-border: #ffc2c3;
   --color-info: #33a7f5;
   --color-info-bg: #ebf6fe;
@@ -131,8 +132,11 @@
   --color-text-muted: #475467; /* ink-600: subtitles, secondary copy */
   --color-text-subtle: #667085; /* ink-500: placeholders, helper text */
   --color-text-table-header: #555653; /* Figma table header, 7.39:1 */
-  --color-text-link: #1f6493; /* primary-700 (Figma primary-500 fails AA) */
+  --color-text-link: #33a7f5; /* Figma Primary 500 links. 2.63:1, below AA: owner decision (G-14) */
   --color-text-inverse: #ffffff;
+  --color-amount-credit: #0f9523; /* Figma table inflow amounts */
+  --color-amount-debit: #c65948; /* Figma table outflow amounts */
+  --color-text-auth-footer: #6c6c6c; /* Figma auth modal footer ("Don’t have an account?"), 5.29:1 */
   --color-border: #eaecf0; /* ink-200: cards, dividers, table rules */
   --color-border-input: #d0d5dd; /* ink-300: Figma input border */
   --color-border-strong: #98a2b3; /* ink-400: hover */
@@ -141,9 +145,21 @@
   --color-surface-sunken: #f9fafb; /* table header, read-only fields */
   --color-brand: #33a7f5; /* primary-500 */
   --color-brand-strong: #1f6493; /* primary-700 */
-  --color-on-brand: #0f324a; /* primary-850: label on brand fill, 5.07:1 */
+  /*
+   * Label on the brand fill: Figma white. 2.63:1 on Primary 500, below AA 4.5:1; kept by
+   * project-owner decision for design fidelity (docs/README.md decision log, FIGMA-GAPS G-14).
+   */
+  --color-on-brand: #ffffff;
   --color-focus: #1f6493; /* primary-700 focus ring, ≥5.8:1 on all light surfaces */
   --color-overlay: rgb(16 24 40 / 0.6);
+  /* Auth modals sit over the dark landing (Figma "Rectangle 1071": #000 at 40%). */
+  --color-overlay-landing: rgb(0 0 0 / 0.4);
+
+  /* ── Landing page (Figma "Landing Page" frame, dark hero) ─────────────── */
+  --color-landing-base: #000000; /* linear-gradient start */
+  --color-landing-ink: #121212; /* gradient end, store badges, bottom shade */
+  --color-landing-text: #faf9f6; /* nav links, 19.4:1 on #121212 */
+  --color-landing-muted: #b3b3b3; /* badge eyebrow, 9.8:1 on #121212 */
 
   /* ── Typography (audit §7) ────────────────────────────────────────────── */
   --text-*: initial;
@@ -172,6 +188,15 @@
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 700;
+  /* Landing headline: Figma 70/61 in Arimo (→ Inter, I-10); 0.9 keeps Inter's taller caps apart. */
+  --text-hero: 4.375rem; /* 70 */
+  --text-hero--line-height: 0.9;
+  --text-hero--letter-spacing: -0.02em;
+  --text-hero--font-weight: 400;
+  --text-hero-sm: 2.75rem; /* 44: same headline below lg */
+  --text-hero-sm--line-height: 1;
+  --text-hero-sm--letter-spacing: -0.02em;
+  --text-hero-sm--font-weight: 400;
 
   /*
    * ── Spacing ──────────────────────────────────────────────────────────────
@@ -195,6 +220,8 @@
   --radius-xl: 1rem; /* 16: modals on mobile, list cards */
   --radius-card: 1.5rem; /* 24: cards and modals */
   --radius-panel: 2rem; /* 32: dashboard panel container */
+  --radius-badge: 1.25rem; /* 20: landing store badges */
+  --radius-modal: 1.25rem; /* 20: auth modals (Figma Authentication frames) */
 
   /* ── Shadows ──────────────────────────────────────────────────────────── */
   --shadow-*: initial;

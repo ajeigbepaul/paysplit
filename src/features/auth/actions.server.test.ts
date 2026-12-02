@@ -6,8 +6,9 @@ import {
   logoutAction,
   resetPasswordAction,
   resendSignupCodeAction,
+  completeSetupPasswordAction,
   signupAction,
-  verifySignupAndSetPasswordAction,
+  verifySignupCodeAction,
 } from "./actions";
 import { API_BASE } from "@/mocks/handlers";
 import { cookieSets, cookieValue, resetCookies } from "@/test/next-headers";
@@ -98,12 +99,11 @@ describe("auth Server Actions", () => {
           firstName: "Ada",
           lastName: "Okafor",
           email: "ada@example.com",
-          password: "Strong1!pass",
-          confirmPassword: "Strong1!pass",
         }),
       ),
     ).resolves.toMatchObject({ ok: true });
 
+    // Step 1 sends only the details; the password comes in step 3.
     expect(requestBody).toEqual({
       firstName: "Ada",
       lastName: "Okafor",
@@ -111,65 +111,66 @@ describe("auth Server Actions", () => {
     });
   });
 
-  it("keeps the setup token server-side and swaps it for a session after verification", async () => {
+  it("step 2 keeps the setup token server-side; step 3 swaps it for a session", async () => {
     let passwordAuthorization: string | null = null;
+    let passwordBody: Record<string, unknown> | undefined;
     server.use(
       http.post(`${API_BASE}/auth/email/verify`, () =>
         HttpResponse.json({ setupToken: "setup-secret" }),
       ),
       http.post(`${API_BASE}/auth/password/set`, async ({ request }) => {
         passwordAuthorization = request.headers.get("authorization");
+        passwordBody = (await request.json()) as Record<string, unknown>;
         return HttpResponse.json({ accessToken: "session-secret" });
       }),
     );
 
     await expect(
-      verifySignupAndSetPasswordAction(
+      verifySignupCodeAction(null, form({ email: "ada@example.com", code: "123456" })),
+    ).resolves.toMatchObject({ ok: true });
+    // Verified, not signed in yet: the token waits in the httpOnly setup cookie.
+    expect(cookieValue("ps_setup")).toBe("setup-secret");
+    expect(cookieValue("ps_session")).toBeUndefined();
+
+    await expect(
+      completeSetupPasswordAction(
         null,
-        form({
-          email: "ada@example.com",
-          code: "123456",
-          password: "Strong1!pass",
-          confirmPassword: "Strong1!pass",
-        }),
+        form({ password: "Strong1!pass", confirmPassword: "Strong1!pass" }),
       ),
     ).resolves.toMatchObject({ ok: true });
 
     expect(passwordAuthorization).toBe("Bearer setup-secret");
+    expect(passwordBody).toEqual({ password: "Strong1!pass", confirmPassword: "Strong1!pass" });
     expect(cookieValue("ps_session")).toBe("session-secret");
     expect(cookieValue("ps_setup")).toBeUndefined();
   });
 
-  it("retains the setup token and returns an explicit password fallback after set-password fails", async () => {
+  it("step 3 rejects mismatched passwords without calling the API", async () => {
+    resetCookies({ ps_setup: "setup-secret" });
+    let called = false;
     server.use(
-      http.post(`${API_BASE}/auth/email/verify`, () =>
-        HttpResponse.json({ setupToken: "setup-secret" }),
-      ),
-      http.post(`${API_BASE}/auth/password/set`, () =>
-        HttpResponse.json({ message: "Temporary failure" }, { status: 503 }),
-      ),
+      http.post(`${API_BASE}/auth/password/set`, () => {
+        called = true;
+        return HttpResponse.json({ accessToken: "session-secret" });
+      }),
     );
 
-    await expect(
-      verifySignupAndSetPasswordAction(
-        null,
-        form({
-          email: "ada@example.com",
-          code: "123456",
-          password: "Strong1!pass",
-          confirmPassword: "Strong1!pass",
-        }),
-      ),
-    ).resolves.toEqual({
-      ok: false,
-      error: {
-        code: "SETUP_PASSWORD_PENDING",
-        message: "Your email is verified. Create your password to finish setting up your account.",
-      },
-    });
-
-    expect(cookieValue("ps_session")).toBeUndefined();
+    const result = await completeSetupPasswordAction(
+      null,
+      form({ password: "Strong1!pass", confirmPassword: "Other1!pass" }),
+    );
+    expect(result).toMatchObject({ ok: false });
+    expect(called).toBe(false);
     expect(cookieValue("ps_setup")).toBe("setup-secret");
+  });
+
+  it("step 3 asks for a new code when the setup session has expired", async () => {
+    await expect(
+      completeSetupPasswordAction(
+        null,
+        form({ password: "Strong1!pass", confirmPassword: "Strong1!pass" }),
+      ),
+    ).resolves.toMatchObject({ ok: false, error: { code: "SETUP_SESSION_EXPIRED" } });
   });
 
   it("uses the API resend cooldown and excludes confirmation from password-reset requests", async () => {

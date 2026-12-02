@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { AuthDialog } from "@/features/auth/components/auth-dialog";
 import { AuthDialogFallback } from "@/features/auth/components/auth-dialog-fallback";
-import { LandingScene } from "@/features/auth/components/landing-scene";
 import { SignupFlow } from "@/features/auth/components/signup-flow";
 
 export const metadata: Metadata = { title: "Create an account" };
@@ -14,18 +13,16 @@ export default async function SignupPage({
   searchParams: Promise<{ email?: string | string[] }>;
 }) {
   return (
-    <LandingScene>
-      <Suspense
-        fallback={
-          <AuthDialogFallback
-            title="Create your PaySplit account"
-            description="Set up your details to start building your salary plan."
-          />
-        }
-      >
-        <SignupDialog searchParams={searchParams} />
-      </Suspense>
-    </LandingScene>
+    <Suspense
+      fallback={
+        <AuthDialogFallback
+          title="Create an account"
+          description="Enter your email to create account"
+        />
+      }
+    >
+      <SignupDialog searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -38,10 +35,8 @@ async function SignupDialog({
   const initialEmail = Array.isArray(params.email) ? (params.email[0] ?? "") : (params.email ?? "");
 
   return (
-    <AuthDialog
-      title="Create your PaySplit account"
-      description="Set up your details to start building your salary plan."
-    >
+    // No fixed title: each signup step renders its own Figma header (details → email code).
+    <AuthDialog>
       <SignupFlow initialEmail={initialEmail} />
     </AuthDialog>
   );

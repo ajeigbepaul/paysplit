@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { loginAction } from "@/features/auth/actions";
 import { AuthActionError, authFieldError } from "@/features/auth/components/action-feedback";
+import { AuthDialogActions, AuthDialogFooter } from "@/features/auth/components/auth-dialog";
 import type { AuthActionState } from "@/features/auth/types";
 import { SESSION_EXPIRED_REASON } from "@/lib/auth-routes";
 
@@ -49,9 +50,10 @@ export function LoginForm({
       <form action={action} className="flex flex-col gap-4">
         {nextPath && <input type="hidden" name="next" value={nextPath} />}
         <input type="hidden" name="rememberMe" value={rememberMe ? "true" : "false"} />
-        <FormField label="Email address" required error={authFieldError(state, "email")}>
+        <FormField label="Email" required error={authFieldError(state, "email")}>
           <Input
             name="email"
+            placeholder="Enter your email"
             type="email"
             autoComplete="email"
             autoCapitalize="none"
@@ -63,6 +65,7 @@ export function LoginForm({
           <PasswordInput
             name="password"
             autoComplete="current-password"
+            placeholder="••••••"
             required
             disabled={pending}
           />
@@ -81,24 +84,25 @@ export function LoginForm({
             </Label>
           </div>
           <Button asChild variant="link" size="sm">
-            <Link href="/forgot-password">Forgot password?</Link>
+            <Link href="/forgot-password">Forgot password</Link>
           </Button>
         </div>
 
-        <Button type="submit" fullWidth loading={pending} className="mt-1">
-          Log in
-        </Button>
+        <AuthDialogActions>
+          <Button type="submit" fullWidth loading={pending}>
+            Confirm
+          </Button>
+          <AuthDialogFooter>
+            Don’t have an account?{" "}
+            <Link
+              href="/signup"
+              className="font-medium text-text-link underline underline-offset-4 hover:no-underline"
+            >
+              Create One
+            </Link>
+          </AuthDialogFooter>
+        </AuthDialogActions>
       </form>
-
-      <p className="text-center text-sm text-text-muted">
-        New to PaySplit?{" "}
-        <Link
-          href="/signup"
-          className="font-medium text-text-link underline-offset-4 hover:underline"
-        >
-          Create an account
-        </Link>
-      </p>
     </div>
   );
 }

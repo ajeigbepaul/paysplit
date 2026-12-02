@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   // Typos in <Link href> fail the typecheck.
   typedRoutes: true,
   reactStrictMode: true,
+  images: {
+    // AVIF first (about half the size of WebP at the same quality), WebP as the fallback.
+    formats: ["image/avif", "image/webp"],
+    // Next 16 requires an allowlist. 85 is for the landing hero render; 75 is the default.
+    qualities: [75, 85],
+  },
   poweredByHeader: false,
   experimental: {
     serverActions: {

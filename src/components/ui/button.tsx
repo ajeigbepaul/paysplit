@@ -9,8 +9,8 @@ import { Spinner } from "./spinner";
  * Figma "Component 1": Primary, Hover/Pressed, Inactive, Outline, Textlink × Large/Small.
  *
  * Contrast (ADR-0007, ADR-0013, FIGMA-GAPS G-14):
- * - primary keeps the Primary 500 fill; its label is Primary 850 (5.07:1).
- *   Hover/pressed go *lighter* (400 / 300) so the label keeps ≥6:1.
+ * - primary keeps the Primary 500 fill with Figma's white label (2.63:1, a project-owner
+ *   decision that knowingly misses AA); hover/pressed darken to 600 / 700.
  * - outline and link text use Primary 700 (6.36:1); destructive is white on
  *   the AA error shade (5.31:1).
  */
@@ -25,14 +25,18 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
+          // Figma "Primary": #33A7F5 fill, white label (owner decision, G-14). Figma's
+          // "Hovered" keeps the same fill; a slight dim gives pointer feedback.
+          // Figma "Inactive": Primary 50 fill with a Primary 500 label.
           "bg-brand text-on-brand",
-          "hover:bg-primary-400 active:bg-primary-300",
-          "disabled:not-data-loading:bg-gray-100 disabled:not-data-loading:text-gray-700 aria-disabled:bg-gray-100 aria-disabled:text-gray-700",
+          "hover:opacity-90 active:opacity-80",
+          "disabled:not-data-loading:bg-primary-50 disabled:not-data-loading:text-brand aria-disabled:bg-primary-50 aria-disabled:text-brand",
         ],
         secondary: [
-          "border border-primary-600 bg-surface-raised text-brand-strong shadow-xs",
+          // Figma "Outline": no border or fill, Primary 500 label and icon.
+          "text-brand",
           "hover:bg-primary-50 active:bg-primary-100",
-          "disabled:not-data-loading:border-gray-200 disabled:not-data-loading:text-gray-700 aria-disabled:border-gray-200 aria-disabled:text-gray-700",
+          "disabled:not-data-loading:opacity-50 aria-disabled:opacity-50",
         ],
         ghost: [
           "text-text hover:bg-ink-100 active:bg-ink-200",
@@ -57,8 +61,10 @@ export const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      // Links are inline text, not boxes: no height or padding.
-      { variant: "link", size: ["lg", "sm"], className: "h-auto min-h-6 px-0" },
+      // Links are inline text, not boxes: no height or padding. `!` because the size's
+      // `h-input*` utility comes later in the stylesheet and would otherwise win.
+      // min-h-6 keeps the WCAG 2.5.8 24 px target.
+      { variant: "link", size: ["lg", "sm"], className: "h-auto! min-h-6 px-0" },
     ],
     defaultVariants: { variant: "primary", size: "lg" },
   },

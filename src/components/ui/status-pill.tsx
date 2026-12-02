@@ -78,7 +78,8 @@ export function StatusPill({ status, label, className, ...props }: StatusPillPro
     <span
       data-status={status}
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
+        // Figma "Badge": 12/140% medium, padding 4 × 6, radius 20.
+        "inline-flex items-center gap-1 rounded-[20px] px-1.5 py-1 text-xs leading-[1.4] font-medium whitespace-nowrap",
         toneClasses[config.tone],
         className,
       )}

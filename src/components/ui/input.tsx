@@ -4,10 +4,14 @@ import { cn } from "@/lib/utils/cn";
  * Shared "field box" look (Figma input: 48 px, radius 8, 1 px Gray/300 border,
  * 14 px horizontal padding, shadow xs). Used by Input, Textarea, Select and
  * the composite inputs so they line up.
+ *
+ * Focus (owner decision): no outline ring on inputs; the border turns Primary 500,
+ * the same "active" blue as Figma's OTP boxes. Buttons and links keep the ring.
  */
 export const fieldBoxClasses = cn(
   "w-full rounded-input border border-border-input bg-surface-raised text-md text-text shadow-xs",
   "transition-colors hover:border-border-strong",
+  "outline-none focus:border-brand",
   "aria-[invalid=true]:border-error-text",
   "disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-text-subtle",
 );
@@ -18,7 +22,7 @@ export const fieldGroupClasses = cn(
   "transition-colors hover:border-border-strong",
   "has-[[aria-invalid=true]]:border-error-text",
   "has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-ink-50",
-  "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
+  "has-[:focus]:border-brand",
 );
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {

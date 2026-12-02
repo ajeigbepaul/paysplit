@@ -1,6 +1,6 @@
 # ADR-0012: PRD fills missing design elements; registration collects the password up front
 
-- **Status:** Accepted
+- **Status:** Accepted; §2 (password up front) **superseded on 2026-12-02**, see the amendment at the end
 - **Date:** 2026-12-02
 - **Deciders:** Paul (project owner), Claude (implementation)
 - **Related:** Amends [ADR-0008](0008-source-of-truth-precedence.md) and [ADR-0003](0003-bff-session-httponly-cookie.md) §2. [API-FINDINGS A3](../API-FINDINGS.md), [FIGMA-GAPS G-01, I-06, P-01…P-08](../FIGMA-GAPS.md), PRD FR-01.
@@ -52,3 +52,14 @@
 | Follow Figma exactly (password asked after the OTP)                      | The project owner chose PRD-first for missing elements; it also matches FR-01.              |
 | Store the password in an httpOnly cookie or server session between steps | We would be persisting a plaintext password server-side. Worse than short-lived tab memory. |
 | Send the password at signup                                              | The API's `SignupDto` doesn't accept it (the API governs behaviour).                        |
+
+## Amendment (2026-12-02): password after email verification
+
+- **Decision (project owner):** registration collects the password in its **own modal after the email code is verified**, not on the create-account modal.
+- **Flow (one modal per API call, A3):**
+  1. Figma "Create an account": first name, last name, email → `POST /auth/signup`.
+  2. Figma "Please check your email": six-digit code → `POST /auth/email/verify`. The `setupToken` goes into the httpOnly `ps_setup` cookie; the user is not signed in yet.
+  3. "Create your password" (no Figma frame, built from the auth modal pattern): password with the live requirement checklist, and confirm password → `POST /auth/password/set` with the setup token → session cookie set, setup cookie cleared → `/welcome`.
+- **Why:** the create-account modal now matches Figma exactly; each step maps to one API call, so a failure is reported on the step that caused it; the old "set-password failed after verify" special case (`SETUP_PASSWORD_PENDING`) is gone.
+- **PRD FR-01 is still met:** password and confirm password are collected, the requirements are displayed and enforced, and they must match. Only the order changes.
+- **Code:** `SignupFlow` (step 1) and `SignupFallbackFlow` (`/signup/verify`, resuming after a refresh or `ACCOUNT_SETUP_INCOMPLETE`) share `VerifyEmailStep` and `CreatePasswordStep` in `features/auth/components/signup-steps.tsx`. The combined `verifySignupAndSetPasswordAction`, `signupFormSchema` and `verifyEmailAndSetPasswordSchema` were removed.

@@ -326,7 +326,7 @@ export default function DesignSystemPage() {
       <Section
         id="buttons"
         title="Buttons"
-        description="Primary keeps the Figma Primary 500 fill with a Primary 850 label (5.07:1); hover and pressed get lighter so the label stays AA (ADR-0013)."
+        description="Figma button set: Primary 500 fill with a white label (2.63:1, an owner-approved deviation below AA), borderless Outline and Text link in Primary 500, Inactive on Primary 50 (FIGMA-GAPS G-14)."
       >
         <div className="flex flex-wrap items-center gap-3">
           <Button trailingIcon={<ArrowRight size={18} aria-hidden="true" />}>
