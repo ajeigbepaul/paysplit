@@ -158,4 +158,4 @@ Next.js **16.4.6** (App Router, Cache Components, `proxy.ts`, Turbopack) · Reac
   - Signup → KYC → setup wizard → simulate salary → auto-split.
   - Run Now → transactions → receipt and CSV → settings → logout.
   - At 375 / 768 / 1440 widths, and keyboard only.
-- Security: no JWT in `document.cookie`, storage or JS bundles. `/api/bff/admin/*` returns 404. A cross-origin POST to `/api/auth/login` is rejected.
+- Security: no JWT in `document.cookie`, storage or JS bundles. `/api/bff/admin/*` returns 404. A cross-origin POST to the login Server Action is rejected (ADR-0014).
