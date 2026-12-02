@@ -33,25 +33,25 @@
 
 Measured with the WCAG 2.x formula. `src/styles/tokens.test.ts` asserts every row, so a token change that breaks AA fails CI. The `/design-system` page shows the same ratios live.
 
-| Use                                 | Foreground            | Background                                    | Ratio                       | Needs |
-| ----------------------------------- | --------------------- | --------------------------------------------- | --------------------------- | ----- |
-| Primary button label                | Primary 850 `#0F324A` | Primary 500 `#33A7F5`                         | 5.07                        | 4.5   |
-| Primary button hover / pressed      | Primary 850           | Primary 400 `#5CB9F7` / Primary 300 `#85CAF9` | 6.18 / 7.50                 | 4.5   |
-| Outline button, link, active tab    | Primary 700 `#1F6493` | white / Primary 50 `#EBF6FE`                  | 6.36 / 5.80                 | 4.5   |
-| Destructive button, unread count    | white                 | error `#D90004` (hover `#AD0003`)             | 5.31 (7.56)                 | 4.5   |
-| Body text                           | `#171918`             | white / page `#F7F7F7`                        | 17.67 / 16.49               | 4.5   |
-| Muted text (`text-muted`, ink-600)  | `#475467`             | white / page                                  | 7.69 / 7.18                 | 4.5   |
-| Placeholder, helper (`text-subtle`) | ink-500 `#667085`     | white / page                                  | 4.97 / 4.64                 | 4.5   |
-| Table header (Figma)                | `#555653`             | table header `#F9FAFB`                        | 7.07                        | 4.5   |
-| Success pill / text                 | `#217E38`             | `#EBF9EE` / white / page                      | 4.70 / 5.11 / 4.77          | 4.5   |
-| Warning pill / text                 | `#B25300`             | `#FFF4EB` / white / page                      | 4.70 / 5.08 / 4.75          | 4.5   |
-| Error pill / text                   | `#D90004`             | `#FFEBEC` / white / page                      | 4.64 / 5.31 / 4.96          | 4.5   |
-| Info pill                           | Primary 700           | Primary 50                                    | 5.80                        | 4.5   |
-| Neutral pill                        | ink-700 `#344054`     | ink-100 `#F2F4F7`                             | 9.49                        | 4.5   |
-| Focus ring                          | Primary 700           | white / page / Primary 50                     | 6.36 / 5.94 / 5.80          | 3     |
-| Switch off track, checkbox border   | ink-500 `#667085`     | white                                         | 4.97                        | 3     |
-| Wallet icon on tint (green … pink)  | e.g. `#289944`        | e.g. `#E3F7E8`                                | 3.21–4.62 (all eight)       | 3     |
-| Text-input border (kept from Figma) | ink-300 `#D0D5DD`     | white                                         | 1.47 (deliberate, ADR-0013) | —     |
+| Use                                 | Foreground            | Background                                    | Ratio                                                  | Needs |
+| ----------------------------------- | --------------------- | --------------------------------------------- | ------------------------------------------------------ | ----- |
+| Primary button label                | Primary 850 `#0F324A` | Primary 500 `#33A7F5`                         | 5.07                                                   | 4.5   |
+| Primary button hover / pressed      | Primary 850           | Primary 400 `#5CB9F7` / Primary 300 `#85CAF9` | 6.18 / 7.50                                            | 4.5   |
+| Outline button, link, active tab    | Primary 700 `#1F6493` | white / Primary 50 `#EBF6FE`                  | 6.36 / 5.80                                            | 4.5   |
+| Destructive button, unread count    | white                 | error `#D90004` (hover `#AD0003`)             | 5.31 (7.56)                                            | 4.5   |
+| Body text                           | `#171918`             | white / page `#F7F7F7`                        | 17.67 / 16.49                                          | 4.5   |
+| Muted text (`text-muted`, ink-600)  | `#475467`             | white / page                                  | 7.69 / 7.18                                            | 4.5   |
+| Placeholder, helper (`text-subtle`) | ink-500 `#667085`     | white / page                                  | 4.97 / 4.64                                            | 4.5   |
+| Table header (Figma)                | `#555653`             | table header `#F9FAFB`                        | 7.07                                                   | 4.5   |
+| Success pill / text                 | `#217E38`             | `#EBF9EE` / white / page                      | 4.70 / 5.11 / 4.77                                     | 4.5   |
+| Warning pill / text                 | `#B25300`             | `#FFF4EB` / white / page                      | 4.70 / 5.08 / 4.75                                     | 4.5   |
+| Error pill / text                   | `#D90004`             | `#FFEBEC` / white / page                      | 4.64 / 5.31 / 4.96                                     | 4.5   |
+| Info pill                           | Primary 700           | Primary 50                                    | 5.80                                                   | 4.5   |
+| Neutral pill                        | ink-700 `#344054`     | ink-100 `#F2F4F7`                             | 9.49                                                   | 4.5   |
+| Focus ring                          | Primary 700           | white / page / Primary 50                     | 6.36 / 5.94 / 5.80                                     | 3     |
+| Switch off track, checkbox border   | ink-500 `#667085`     | white                                         | 4.97                                                   | 3     |
+| Wallet icon on tint (green … pink)  | e.g. `#289944`        | e.g. `#E3F7E8`                                | 3.21–4.62 (all eight)                                  | 3     |
+| Text-input border (kept from Figma) | ink-300 `#D0D5DD`     | white                                         | 1.47 (deliberate; owner decision 2026-12-02, ADR-0013) | —     |
 
 ## Inconsistencies inside the Figma
 
