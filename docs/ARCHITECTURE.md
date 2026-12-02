@@ -18,38 +18,35 @@ flowchart LR
   subgraph Vercel["Next.js 16 on Vercel (Node runtime)"]
     PX[proxy.ts<br/>cookie-presence redirects]
     RSC[Server Components<br/>static shell + Suspense streaming]
-    SA[Server Actions<br/>mutations]
-    AUTH["/api/auth/* route handlers<br/>set/clear httpOnly cookies"]
+    SA[Server Actions<br/>all mutations incl. auth<br/>set/clear httpOnly cookies]
     BFF["/api/bff/[...path]<br/>GET-only allowlisted proxy"]
     RC["'use cache' reference data<br/>categories · countries"]
   end
   API[(PaySplit API<br/>Bearer JWT)]
 
   UI -->|navigate / prefetch| PX --> RSC
-  UI -->|form submit| SA
-  UI -->|login / signup| AUTH
+  UI -->|form submit, login, signup| SA
   TQ -->|GET| BFF
   RSC -->|serverFetch + Bearer| API
   RSC --> RC -->|public GET| API
   SA -->|Bearer| API
-  AUTH --> API
   BFF -->|Bearer| API
 ```
 
 ## 2. Technology
 
-| Concern                   | Choice                                                                                                                | ADR                                                                                           |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Framework                 | Next.js **16.4.x**, React **19.3**, TypeScript strict, Turbopack                                                      | [0002](adr/0002-framework-nextjs-16.md)                                                       |
-| Session and security      | BFF, httpOnly cookie, Server Actions, GET-only proxy, CSP                                                             | [0003](adr/0003-bff-session-httponly-cookie.md), [0011](adr/0011-hosting-and-environments.md) |
-| Money                     | Integer kobo, `lib/money.ts`                                                                                          | [0004](adr/0004-money-as-integer-kobo.md)                                                     |
-| Data and caching          | Cache Components (`'use cache'` for reference data only), Suspense streaming, TanStack Query v5 for interactive views | [0005](adr/0005-data-fetching-and-caching.md)                                                 |
-| Validation                | Zod 4 for API responses and forms; React Hook Form                                                                    | [0006](adr/0006-runtime-validation-zod.md)                                                    |
-| UI                        | Tailwind v4 tokens, Radix (via shadcn), cva, Iconsax, Inter, Recharts                                                 | [0007](adr/0007-ui-stack-and-design-tokens.md)                                                |
-| Conflicts between sources | API > Brief > Figma > PRD                                                                                             | [0008](adr/0008-source-of-truth-precedence.md)                                                |
-| Testing                   | Vitest, Testing Library, MSW, Playwright, axe                                                                         | [0009](adr/0009-testing-strategy.md)                                                          |
-| Git and CI                | Conventional Commits, phase branches, GitHub Actions                                                                  | [0010](adr/0010-conventional-commits-and-branching.md)                                        |
-| Hosting                   | Vercel Hobby, `fra1`, server-only env                                                                                 | [0011](adr/0011-hosting-and-environments.md)                                                  |
+| Concern                   | Choice                                                                                                                | ADR                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework                 | Next.js **16.4.x**, React **19.3**, TypeScript strict, Turbopack                                                      | [0002](adr/0002-framework-nextjs-16.md)                                                                                                             |
+| Session and security      | BFF, httpOnly cookie, Server Actions (auth included), GET-only proxy, CSP                                             | [0003](adr/0003-bff-session-httponly-cookie.md), [0013](adr/0013-auth-mutations-as-server-actions.md), [0011](adr/0011-hosting-and-environments.md) |
+| Money                     | Integer kobo, `lib/money.ts`                                                                                          | [0004](adr/0004-money-as-integer-kobo.md)                                                                                                           |
+| Data and caching          | Cache Components (`'use cache'` for reference data only), Suspense streaming, TanStack Query v5 for interactive views | [0005](adr/0005-data-fetching-and-caching.md)                                                                                                       |
+| Validation                | Zod 4 for API responses and forms; React Hook Form                                                                    | [0006](adr/0006-runtime-validation-zod.md)                                                                                                          |
+| UI                        | Tailwind v4 tokens, Radix (via shadcn), cva, Iconsax, Inter, Recharts                                                 | [0007](adr/0007-ui-stack-and-design-tokens.md)                                                                                                      |
+| Conflicts between sources | API > Brief > Figma > PRD                                                                                             | [0008](adr/0008-source-of-truth-precedence.md)                                                                                                      |
+| Testing                   | Vitest, Testing Library, MSW, Playwright, axe                                                                         | [0009](adr/0009-testing-strategy.md)                                                                                                                |
+| Git and CI                | Conventional Commits, phase branches, GitHub Actions                                                                  | [0010](adr/0010-conventional-commits-and-branching.md)                                                                                              |
+| Hosting                   | Vercel Hobby, `fra1`, server-only env                                                                                 | [0011](adr/0011-hosting-and-environments.md)                                                                                                        |
 
 ## 3. Request lifecycles
 
@@ -60,18 +57,22 @@ flowchart LR
 3. The shell (layout, headings, card frames, skeletons) paints immediately.
 4. Each data widget is an async Server Component inside `<Suspense>`:
    - `getSession()` is `React.cache`d per request.
-   - `serverFetch(path, schema)` calls upstream with the Bearer token and parses the response with Zod.
-5. Interactive tables are prefetched on the server into TanStack Query and hydrated, so they render with data.
-6. Upstream 401 → the session cookie is cleared → redirect to `/login?next=` with a "session ended" notice.
+   - `serverFetch(path, { schema, query })` (`lib/api/server-client.ts`) calls upstream with the Bearer token (15 s timeout) and parses the response with Zod; a mismatch is an `ApiContractError`.
+5. Interactive tables are prefetched on the server into TanStack Query (`<PrefetchBoundary>` + `prefetchFromApi`, `lib/query/prefetch.tsx`) and hydrated, so they render with data. In the browser their `queryFn` is `bffFetch()` → `/api/bff/...`.
+6. Upstream 401 → the session cookie is cleared → redirect to `loginUrl(next, { expired: true })` = `/login?next=…&reason=session-expired`, which shows a "session ended" notice.
+   - A Server Component render can't set cookies, so there `proxy.ts` clears `ps_session` when it sees `reason=session-expired` (otherwise it would bounce the user back to `/dashboard`).
+   - The BFF (`/api/bff`) and Server Actions clear the cookie themselves; `bffFetch()` then calls `window.location.assign('/login?next=…')`.
 
 ### 3.2 Mutation (write)
 
-1. A form (React Hook Form + Zod) submits to a **Server Action**. The button is disabled while pending.
-2. The action re-reads the session, validates again, and calls upstream.
+1. A form (React Hook Form + Zod) submits to a **Server Action** built with `createAction(schema, handler)` (`lib/api/action.ts`). The button is disabled while pending.
+2. The action validates again (plain object or `FormData`), re-reads the session (unless it is a public auth action), and calls upstream with `apiFetch(..., { token })`.
 3. Success → `refresh()` (and `updateTag` if the private-cache optimisation is on) → returns `{ ok: true, data }`. The client invalidates the matching TanStack keys and shows a toast.
-4. Failure → `ApiError` → `{ ok: false, error: { code, message, field? } }`. The form shows the field error or an alert. **No automatic retry.**
+4. Failure → `ApiError` → `{ ok: false, error: { code, message, status?, fieldErrors?, retryAfterSeconds? } }`, with copy and the form field from `lib/api/error-messages.ts`. The form shows the field error or an alert. An upstream 401 also clears the session. **No automatic retry.**
 
-### 3.3 Authentication ([ADR-0003](adr/0003-bff-session-httponly-cookie.md), [ADR-0012](adr/0012-prd-first-for-missing-design-and-signup-password.md))
+### 3.3 Authentication ([ADR-0003](adr/0003-bff-session-httponly-cookie.md), [ADR-0012](adr/0012-prd-first-for-missing-design-and-signup-password.md), [ADR-0013](adr/0013-auth-mutations-as-server-actions.md))
+
+Every auth mutation (login, signup, verify + set password, resend, forgot / verify-reset-code / reset, logout, change password) is a **Server Action**; there are no `/api/auth/*` route handlers. Next's built-in Server Action Origin check replaces the hand-written CSRF header check. Cookies are written only through `lib/session.ts`, and the token is tainted (`experimental_taintUniqueValue`) so it can't be passed to a Client Component.
 
 ```mermaid
 sequenceDiagram
@@ -87,8 +88,8 @@ sequenceDiagram
 ```
 
 - **Fallback:** after a refresh, `ACCOUNT_SETUP_INCOMPLETE`, or a `password/set` failure, the user verifies the code and then uses the standalone "Create your password" step. The setupToken is held in the `ps_setup` httpOnly cookie (15 minutes) on this path only.
-- **Login:** `rememberMe` gives a 30-day cookie, otherwise a session cookie.
-- **Logout:** calls upstream, clears the cookie, and does a hard navigation to `/`.
+- **Login:** `rememberMe` gives a 30-day cookie, otherwise a session cookie. Flags: `HttpOnly; SameSite=Lax; Path=/`, plus `Secure` in production.
+- **Logout:** calls upstream, clears the cookie, `revalidatePath('/', 'layout')`, and does a hard navigation to `/`.
 
 ## 4. Caching model ([ADR-0005](adr/0005-data-fetching-and-caching.md))
 
@@ -117,22 +118,28 @@ src/
     (app)/destinations/(wallets|beneficiaries) · destinations/wallets/[id] · destinations/beneficiaries/[id]
     (app)/split-rules · split-rules/history · split-rules/history/[id]
     (app)/transactions · transactions/[id] · notifications · settings
-    api/auth/*/route.ts · api/bff/[...path]/route.ts
+    api/bff/[...path]/route.ts              GET-only BFF (no /api/auth: auth is Server Actions, ADR-0013)
+    providers.tsx                           QueryClientProvider (+ devtools in dev)
     error.tsx · not-found.tsx · global-error.tsx
-  proxy.ts
-  features/<domain>/         auth · onboarding · eligibility · kyc · setup · dashboard · wallets
-                             beneficiaries · split-rules · split-runs · transactions · notifications · settings · dev
-    ├─ schemas.ts            Zod (requests + responses)
+  proxy.ts                                  Cookie-presence redirects
+  features/<domain>/         auth · onboarding · eligibility · kyc · salary-account · setup · categories
+                             dashboard · wallets · beneficiaries (+ banks) · split-rules · split-runs
+                             transactions · notifications · settings · dev
+    ├─ schemas.ts            Zod (requests + responses) and pure helpers
+    ├─ status.ts             Status mappers with an `unknown` fallback (kyc, salary-account, split-runs, transactions)
     ├─ keys.ts               TanStack query keys + cache tags (defined together)
     ├─ queries.ts            server loaders + client hooks
-    ├─ actions.ts            Server Actions
+    ├─ actions.ts            Server Actions (createAction)
     └─ components/
   components/ui/             Design-system primitives (Radix + cva)
   components/layout/         TopNav, PageHeader, Breadcrumbs, AuthModalShell
-  lib/  money.ts · dates.ts · env.ts · session.ts · mask.ts
-        api/ server-client.ts · browser-client.ts · errors.ts · error-messages.ts · pagination.ts · reference.ts
+  lib/  money.ts · dates.ts · env.ts · session.ts · mask.ts · auth-routes.ts (route groups, cookie names, safe ?next=)
+        api/   http.ts (token-agnostic apiFetch) · server-client.ts (serverFetch) · action.ts (createAction)
+               endpoints.ts (paths + BFF allowlist) · errors.ts · error-messages.ts · pagination.ts
+               schema-helpers.ts · reference.ts ('use cache')
+        query/ get-query-client.ts · browser-fetch.ts (bffFetch) · prefetch.tsx (PrefetchBoundary)
   styles/tokens.css          Figma tokens → CSS variables (@theme)
-  mocks/                     MSW handlers + recorded fixtures
+  mocks/                     MSW handlers + fixtures (public ones recorded; the rest synthetic until recorded)
 tests/e2e/                   Playwright + axe
 ```
 
@@ -140,8 +147,8 @@ tests/e2e/                   Playwright + axe
 
 - `components/ui` imports nothing from `features/`.
 - One feature may import only another feature's `schemas` and `keys`, never its components or actions.
-- `lib/api/server-client.ts` and `lib/session.ts` are `server-only`.
-- `lib/api/reference.ts` must not import `lib/session.ts`.
+- `lib/api/http.ts`, `lib/api/server-client.ts`, `lib/api/action.ts` and `lib/session.ts` are `server-only`.
+- `lib/api/reference.ts` must not import `lib/session.ts` (lint rule); it also uses the session-free `http.ts`, never `server-client.ts`.
 
 ## 6. Cross-cutting concerns
 
@@ -157,7 +164,8 @@ tests/e2e/                   Playwright + axe
   - axe runs in CI.
 - **Security:**
   - The JWT never reaches JavaScript.
-  - Server Actions are same-origin only; auth handlers check the Origin and a CSRF header.
+  - All mutations, auth included, are Server Actions, which Next rejects when the `Origin` host doesn't match (ADR-0013). There is no state-changing route handler.
+  - The token is tainted (`experimental.taint`), so React refuses to pass it to a Client Component.
   - The GET-only proxy uses an allowlist and blocks admin paths.
   - CSP with nonces and security headers.
   - BVN/NIN and account numbers are masked.
