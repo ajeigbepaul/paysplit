@@ -71,24 +71,24 @@ flowchart LR
 3. Success → `refresh()` (and `updateTag` if the private-cache optimisation is on) → returns `{ ok: true, data }`. The client invalidates the matching TanStack keys and shows a toast.
 4. Failure → `ApiError` → `{ ok: false, error: { code, message, field? } }`. The form shows the field error or an alert. **No automatic retry.**
 
-### 3.3 Authentication
+### 3.3 Authentication ([ADR-0003](adr/0003-bff-session-httponly-cookie.md), [ADR-0012](adr/0012-prd-first-for-missing-design-and-signup-password.md))
 
 ```mermaid
 sequenceDiagram
-  participant B as Browser
-  participant N as Next.js (/api/auth)
+  participant B as Browser (create-account + OTP modals)
+  participant N as Next.js Server Actions
   participant A as PaySplit API
-  B->>N: POST /api/auth/signup {first,last,email}
+  B->>N: signup({first, last, email})   (password stays in tab memory)
   N->>A: POST /auth/signup
-  B->>N: POST /api/auth/verify-email {email, code}
-  N->>A: POST /auth/email/verify → setupToken
-  N-->>B: Set-Cookie ps_setup (httpOnly, 15m)
-  B->>N: POST /api/auth/set-password {password, confirm}
+  B->>N: verifyEmailAndSetPassword({email, code, password, confirm})
+  N->>A: POST /auth/email/verify → setupToken (stays on server)
   N->>A: POST /auth/password/set (Bearer setupToken) → token + onboarding
-  N-->>B: Set-Cookie ps_session (httpOnly); clear ps_setup; body = onboarding only
+  N-->>B: Set-Cookie ps_session (httpOnly); returns onboarding only
 ```
 
-Login works the same way: `rememberMe` gives a 30-day cookie, otherwise a session cookie. Logout calls upstream, clears the cookie and does a hard navigation to `/`.
+- **Fallback:** after a refresh, `ACCOUNT_SETUP_INCOMPLETE`, or a `password/set` failure, the user verifies the code and then uses the standalone "Create your password" step. The setupToken is held in the `ps_setup` httpOnly cookie (15 minutes) on this path only.
+- **Login:** `rememberMe` gives a 30-day cookie, otherwise a session cookie.
+- **Logout:** calls upstream, clears the cookie, and does a hard navigation to `/`.
 
 ## 4. Caching model ([ADR-0005](adr/0005-data-fetching-and-caching.md))
 

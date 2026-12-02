@@ -1,6 +1,6 @@
 # ADR-0008: Source-of-truth precedence when the brief, PRD, API and Figma disagree
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended by [ADR-0012](0012-prd-first-for-missing-design-and-signup-password.md) (the PRD decides which elements a screen must contain when Figma omits them).
 - **Date:** 2026-12-02
 - **Related:** [API findings](../API-FINDINGS.md), [Figma gaps](../FIGMA-GAPS.md)
 

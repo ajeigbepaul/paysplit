@@ -133,3 +133,26 @@ Semantic styles seen on layers: `Surface Color/surface-white`, `Text Color/text-
 ## 6. Navigation as drawn
 
 Logo · **Dashboard · Transactions · Destinations ("My Wallet" in some frames) · Split Rules** · search icon · bell · avatar with name. Breadcrumbs sit under the page title (e.g. "Dashboard / Onboarding", "Destinations / Wallets / Dec Trip Fund").
+
+## 7. Typography and form tokens (read from layers, 2026-12-02)
+
+| Element                                                   | Style (Figma name)                      | Font                                       | Size / line-height        | Weight   | Colour                                     |
+| --------------------------------------------------------- | --------------------------------------- | ------------------------------------------ | ------------------------- | -------- | ------------------------------------------ |
+| Page/section H1 (style guide)                             | `Text Font/H1`                          | Inter                                      | 48 / 58                   | Bold     | `text-primary-black`                       |
+| Stat value (₦612,500)                                     | —                                       | Inter                                      | 32 / 40                   | Semibold | `#171918`                                  |
+| Balance hero (₦850,000)                                   | —                                       | **Arimo** (stray) → Inter                  | 50 / auto, tight tracking | Bold     | `#171918`                                  |
+| Card label ("Salary Account Balance", "Split Allocation") | —                                       | Inter                                      | 16 / auto                 | Regular  | `#171918`                                  |
+| Table body cell                                           | —                                       | Inter                                      | 14 / auto                 | Regular  | `#171918`                                  |
+| Table header                                              | `…/Interface/13` (from another library) | Inter                                      | 13 / 18.9                 | Medium   | `#555653`                                  |
+| Link ("View Account Details")                             | —                                       | Inter                                      | 14 / auto                 | Medium   | Primary 500 `#33A7F5` → Primary 700 for AA |
+| Status pill label                                         | —                                       | **Switzer** (stray, not installed) → Inter | 12 / 140%                 | Medium   | per status                                 |
+| Form label                                                | `Text sm/Medium`                        | Inter                                      | 14 / 20                   | Medium   | `Gray/700`                                 |
+| Input value / placeholder                                 | `Text md/Regular`                       | Inter                                      | 16 / 24                   | Regular  | `Gray/500` (placeholder)                   |
+| Modal subtitle                                            | —                                       | **DM Sans** (stray) → Inter                | 14 / 20                   | Regular  | `Gray/600`                                 |
+| Button                                                    | —                                       | Inter                                      | 16 / auto                 | Medium   | —                                          |
+
+- **Gray/xxx** in forms is an Untitled-UI-style cool grey ramp, separate from the neutral "Gray 50–850" swatches. Use the standard values: 50 `#F9FAFB`, 100 `#F2F4F7`, 200 `#EAECF0`, 300 `#D0D5DD`, 400 `#98A2B3`, **500 `#667085`** (4.83:1 on white, passes AA), 600 `#475467`, 700 `#344054`, 800 `#182230`, 900 `#101828`. Verify against the swatches when convenient.
+- Inputs: about 48 px tall, radius 8, 1 px `Gray/300` border, 14–16 px horizontal padding.
+- Modal: content padding 24, vertical gap 20. Dashboard panel container: 1400 wide, padding 16, gap 16, radius 32.
+- Primary text `#171918`; surface tokens `Surface Color/surface-white`, `Beacon/Color/Surface`.
+- **Decision (FIGMA-GAPS I-10):** stray fonts (Arimo, Switzer, DM Sans) are normalised to **Inter**, so the app loads one font family.

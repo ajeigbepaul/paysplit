@@ -15,19 +15,20 @@ This folder documents every decision taken on the project. **Documentation moves
 
 ## Architecture Decision Records
 
-| #                                                      | Decision                                                                   | Status   |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- | -------- |
-| [0001](adr/0001-record-architecture-decisions.md)      | Record architecture decisions as ADRs                                      | Accepted |
-| [0002](adr/0002-framework-nextjs-16.md)                | Next.js 16.4 App Router, React 19.3, TypeScript strict                     | Accepted |
-| [0003](adr/0003-bff-session-httponly-cookie.md)        | BFF with an httpOnly session cookie; Server Actions; GET-only proxy        | Accepted |
-| [0004](adr/0004-money-as-integer-kobo.md)              | Money as integer kobo, through one money module                            | Accepted |
-| [0005](adr/0005-data-fetching-and-caching.md)          | Data fetching, caching and prefetching (Cache Components + TanStack Query) | Accepted |
-| [0006](adr/0006-runtime-validation-zod.md)             | Validate API responses with Zod                                            | Accepted |
-| [0007](adr/0007-ui-stack-and-design-tokens.md)         | UI stack, design tokens and contrast policy                                | Accepted |
-| [0008](adr/0008-source-of-truth-precedence.md)         | Precedence: API > Brief > Figma > PRD                                      | Accepted |
-| [0009](adr/0009-testing-strategy.md)                   | Testing strategy                                                           | Accepted |
-| [0010](adr/0010-conventional-commits-and-branching.md) | Conventional Commits, phase branches, CI gates                             | Accepted |
-| [0011](adr/0011-hosting-and-environments.md)           | Vercel hosting, environments, security headers                             | Accepted |
+| #                                                                    | Decision                                                                       | Status   |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------- |
+| [0001](adr/0001-record-architecture-decisions.md)                    | Record architecture decisions as ADRs                                          | Accepted |
+| [0002](adr/0002-framework-nextjs-16.md)                              | Next.js 16.4 App Router, React 19.3, TypeScript strict                         | Accepted |
+| [0003](adr/0003-bff-session-httponly-cookie.md)                      | BFF with an httpOnly session cookie; Server Actions; GET-only proxy            | Accepted |
+| [0004](adr/0004-money-as-integer-kobo.md)                            | Money as integer kobo, through one money module                                | Accepted |
+| [0005](adr/0005-data-fetching-and-caching.md)                        | Data fetching, caching and prefetching (Cache Components + TanStack Query)     | Accepted |
+| [0006](adr/0006-runtime-validation-zod.md)                           | Validate API responses with Zod                                                | Accepted |
+| [0007](adr/0007-ui-stack-and-design-tokens.md)                       | UI stack, design tokens and contrast policy                                    | Accepted |
+| [0008](adr/0008-source-of-truth-precedence.md)                       | Precedence: API > Brief > Figma > PRD                                          | Accepted |
+| [0009](adr/0009-testing-strategy.md)                                 | Testing strategy                                                               | Accepted |
+| [0010](adr/0010-conventional-commits-and-branching.md)               | Conventional Commits, phase branches, CI gates                                 | Accepted |
+| [0011](adr/0011-hosting-and-environments.md)                         | Vercel hosting, environments, security headers                                 | Accepted |
+| [0012](adr/0012-prd-first-for-missing-design-and-signup-password.md) | PRD fills missing design elements; registration collects the password up front | Accepted |
 
 New ADRs copy [0000-template.md](adr/0000-template.md).
 
@@ -35,14 +36,17 @@ New ADRs copy [0000-template.md](adr/0000-template.md).
 
 Decisions too small for an ADR. Newest last.
 
-| Date       | Decision                                     | Reason                                         | Ref              |
-| ---------- | -------------------------------------------- | ---------------------------------------------- | ---------------- |
-| 2026-12-02 | Nav label is "Destinations", not "My Wallet" | Matches the Design Walkthrough and page titles | FIGMA-GAPS I-01  |
-| 2026-12-02 | Signup email field is email only             | The API accepts email only                     | FIGMA-GAPS I-02  |
-| 2026-12-02 | Priority input accepts 1–100, suggests 1–10  | The API range is 1–100                         | API-FINDINGS A16 |
-| 2026-12-02 | Icons from `iconsax-react`                   | The Figma icon set is Iconsax                  | ADR-0007         |
-| 2026-12-02 | Avatars compressed and capped at 4 MB        | Vercel's ~4.5 MB request body limit            | API-FINDINGS A27 |
-| 2026-12-02 | React Compiler off for v1                    | Timebox; optional in Next 16                   | ADR-0002         |
+| Date       | Decision                                                               | Reason                                         | Ref                            |
+| ---------- | ---------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------ |
+| 2026-12-02 | Nav label is "Destinations", not "My Wallet"                           | Matches the Design Walkthrough and page titles | FIGMA-GAPS I-01                |
+| 2026-12-02 | Signup email field is email only                                       | The API accepts email only                     | FIGMA-GAPS I-02                |
+| 2026-12-02 | Priority input accepts 1–100, suggests 1–10                            | The API range is 1–100                         | API-FINDINGS A16               |
+| 2026-12-02 | Icons from `iconsax-react`                                             | The Figma icon set is Iconsax                  | ADR-0007                       |
+| 2026-12-02 | Avatars compressed and capped at 4 MB                                  | Vercel's ~4.5 MB request body limit            | API-FINDINGS A27               |
+| 2026-12-02 | React Compiler off for v1                                              | Timebox; optional in Next 16                   | ADR-0002                       |
+| 2026-12-02 | Missing design elements follow the PRD (e.g. password at registration) | Project owner decision                         | ADR-0012, FIGMA-GAPS P-01…P-08 |
+| 2026-12-02 | Stray fonts (Arimo, Switzer, DM Sans) normalised to Inter              | One font family, consistent type scale         | FIGMA-GAPS I-10                |
+| 2026-12-02 | Package manager is npm; Node 24 LTS                                    | pnpm not installed; Node 24 is current LTS     | ADR-0002                       |
 
 ## Research (raw inputs)
 
