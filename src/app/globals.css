@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Design tokens from Figma are added in Phase 1 (src/styles/tokens.css, ADR-0007). */
+
+body {
+  background: #ffffff;
+  color: #171717;
+}
