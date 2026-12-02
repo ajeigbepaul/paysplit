@@ -10,6 +10,8 @@ export const KYC_STATUSES = [
   "not_started",
   "in_progress",
   "pending_review",
+  /** Seen live 2026-12-02 after a failed identity check ("try again"). */
+  "action_required",
   "approved",
   "rejected",
 ] as const;
@@ -19,6 +21,7 @@ export const mapKycStatus = createStatusMapper<(typeof KYC_STATUSES)[number]>({
   not_started: ["none", "new", "unverified", "not_submitted"],
   in_progress: ["pending", "started", "incomplete"],
   pending_review: ["submitted", "under_review", "in_review", "review", "processing"],
+  action_required: ["retry", "needs_action", "resubmit"],
   approved: ["verified", "complete", "completed", "passed", "success", "succeeded"],
   rejected: ["failed", "declined", "denied"],
 });

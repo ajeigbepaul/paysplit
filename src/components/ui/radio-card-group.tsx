@@ -48,9 +48,10 @@ export function RadioCardGroup({ options, columns = 2, className, ...props }: Ra
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             className={cn(
-              "group relative flex cursor-pointer items-start gap-3 rounded-xl border border-border-input bg-surface-raised p-4 text-left transition-colors",
+              // Figma radio card: padding 12, radius 14, #EAEAEA border; selected = 1 px black.
+              "group relative flex cursor-pointer items-start gap-5 rounded-[14px] border border-radio-card-border bg-surface-raised p-3 text-left transition-colors",
               "hover:border-border-strong",
-              "data-[state=checked]:border-brand-strong data-[state=checked]:bg-primary-50",
+              "data-[state=checked]:border-black",
               "disabled:cursor-not-allowed disabled:opacity-60",
             )}
           >
@@ -63,11 +64,11 @@ export function RadioCardGroup({ options, columns = 2, className, ...props }: Ra
               </span>
             )}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span id={titleId} className="text-md font-medium text-text">
+              <span id={titleId} className="text-sm leading-[1.55] font-medium text-black">
                 {option.title}
               </span>
               {option.description && (
-                <span id={descriptionId} className="text-sm text-text-muted">
+                <span id={descriptionId} className="text-sm leading-[1.4] text-text-tertiary">
                   {option.description}
                 </span>
               )}
@@ -75,9 +76,9 @@ export function RadioCardGroup({ options, columns = 2, className, ...props }: Ra
             {/* Radio dot: the selected state is shown by fill + border, not colour alone. */}
             <span
               aria-hidden="true"
-              className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-ink-500 bg-white group-data-[state=checked]:border-brand-strong"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] border-radio-ring bg-white group-data-[state=checked]:border-black"
             >
-              <RadioGroupPrimitive.Indicator className="size-2.5 rounded-full bg-brand-strong" />
+              <RadioGroupPrimitive.Indicator className="size-3 rounded-full bg-black" />
             </span>
           </RadioGroupPrimitive.Item>
         );

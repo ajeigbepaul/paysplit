@@ -59,7 +59,7 @@ export function PhoneInput({
           aria-label={`Country code, ${selected?.name ?? ""} ${selected?.code ?? ""}`.trim()}
           className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-l-input pr-2 pl-3.5 text-md outline-none focus-visible:outline-none disabled:cursor-not-allowed"
         >
-          <span aria-hidden="true">{selected?.flag}</span>
+          {/* Figma shows the dial code only; flags stay in the list below. */}
           <span className="tabular-nums">{selected?.code}</span>
           <ArrowDown2 size={16} aria-hidden="true" className="text-text-muted" />
         </SelectPrimitive.Trigger>
@@ -71,7 +71,8 @@ export function PhoneInput({
           ))}
         </SelectContent>
       </SelectPrimitive.Root>
-      <span aria-hidden="true" className="h-6 w-px bg-border-input" />
+      {/* Figma: the divider runs the full height of the field, top border to bottom border. */}
+      <span aria-hidden="true" className="w-px self-stretch bg-border-input" />
       <input
         type="tel"
         inputMode="tel"

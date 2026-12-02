@@ -36,26 +36,47 @@ export function countryRegion(country: Pick<Country, "region">): CountryRegion {
 // Status (GET /kyc/status; values undocumented → mappers with `unknown`, A8)
 // ---------------------------------------------------------------------------
 
-export const kycStepStatusSchema = z.looseObject({
+/** One identity or liveness step in `GET /kyc/status` (shape recorded live 2026-12-02). */
+export const kycCheckSchema = z.looseObject({
   status: z.string().optional(),
-  completed: z.boolean().optional(),
-  completedAt: z.string().nullable().optional(),
+  failureReason: z.string().nullable().optional(),
+  attemptsRemaining: z.number().int().min(0).nullable().optional(),
+  /** When the daily attempt limit resets (ISO date). */
+  retryAvailableAt: z.string().nullable().optional(),
 });
 
-export const kycStatusSchema = z.looseObject({
-  status: z.string().optional(),
-  currentStep: z.union([z.string(), z.number()]).nullable().optional(),
-  /** Per-step status: an object keyed by step, or a list of `{ step, status }`. */
-  steps: z
-    .union([
-      z.record(z.string(), kycStepStatusSchema),
-      z.array(kycStepStatusSchema.extend({ step: z.string().optional() })),
-    ])
-    .optional(),
-  attemptsRemaining: z.number().int().min(0).nullable().optional(),
-  country: z.string().nullable().optional(),
-  method: z.string().nullable().optional(),
-});
+/**
+ * `GET /kyc/status`, recorded live 2026-12-02:
+ * `{ kycStatus, currentStep: "profile" | …, steps: { profile, identity, liveness }, onboarding }`.
+ * `status` is accepted as an alias of `kycStatus` for older payloads.
+ */
+export const kycStatusSchema = z
+  .looseObject({
+    kycStatus: z.string().optional(),
+    status: z.string().optional(),
+    currentStep: z.union([z.string(), z.number()]).nullable().optional(),
+    steps: z
+      .looseObject({
+        profile: z
+          .looseObject({
+            completed: z.boolean().optional(),
+            countryCode: z.string().nullable().optional(),
+            phoneNumber: z.string().nullable().optional(),
+            currencyCode: z.string().nullable().optional(),
+          })
+          .optional(),
+        identity: kycCheckSchema
+          .extend({
+            region: z.string().nullable().optional(),
+            method: z.string().nullable().optional(),
+            maskedIdNumber: z.string().nullable().optional(),
+          })
+          .optional(),
+        liveness: kycCheckSchema.optional(),
+      })
+      .optional(),
+  })
+  .transform(({ kycStatus, status, ...rest }) => ({ ...rest, status: kycStatus ?? status }));
 
 export type KycStatusResponse = z.infer<typeof kycStatusSchema>;
 

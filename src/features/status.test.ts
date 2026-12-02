@@ -25,6 +25,7 @@ describe("status mappers fall back to unknown (A8)", () => {
     [mapKycStatus, "under-review", "pending_review"],
     [mapKycStatus, "failed", "rejected"],
     [mapKycStatus, "pending", "in_progress"],
+    [mapKycStatus, "action_required", "action_required"],
     [mapKycStatus, "something_new", "unknown"],
     [mapKycStatus, undefined, "unknown"],
     [mapSalaryAccountStatus, "not_issued", "not_issued"],

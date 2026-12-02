@@ -23,27 +23,34 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-text">{title}</h1>
+      {/* Figma "Overview": title 24/32 (Arimo → Inter, I-10), 8 px to the breadcrumbs. */}
+      <div className="flex min-w-0 flex-col gap-2">
+        <h1 className="text-2xl leading-8 font-normal tracking-[0.005em] text-black">{title}</h1>
         {breadcrumbs?.length ? (
           <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1 text-sm">
+            <ol className="flex flex-wrap items-center gap-2 text-sm tracking-[0.005em]">
               {breadcrumbs.map((crumb, index) => {
                 const last = index === breadcrumbs.length - 1;
                 return (
-                  <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
+                  <li key={`${crumb.label}-${index}`} className="flex items-center gap-2">
                     {crumb.href && !last ? (
                       // Hrefs come from code, not user input; typed routes are checked at call sites.
-                      <Link href={crumb.href as never} className="text-text-link hover:underline">
+                      <Link
+                        href={crumb.href as never}
+                        className="font-medium text-text-link hover:underline"
+                      >
                         {crumb.label}
                       </Link>
                     ) : (
-                      <span aria-current={last ? "page" : undefined} className="text-text-muted">
+                      <span
+                        aria-current={last ? "page" : undefined}
+                        className="text-breadcrumb-current"
+                      >
                         {crumb.label}
                       </span>
                     )}
                     {!last ? (
-                      <span aria-hidden="true" className="text-text-subtle">
+                      <span aria-hidden="true" className="font-medium text-breadcrumb-separator">
                         /
                       </span>
                     ) : null}

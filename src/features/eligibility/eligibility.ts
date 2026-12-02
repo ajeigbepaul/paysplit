@@ -56,6 +56,12 @@ function kycBlock(kyc: KycStatus): CapabilityState {
         reason: "Your identity verification is being reviewed.",
         nextStep: null,
       };
+    case "action_required":
+      return {
+        allowed: false,
+        reason: "Your identity check needs another try.",
+        nextStep: { label: "Continue KYC", href: "/onboarding/kyc" },
+      };
     case "rejected":
       return {
         allowed: false,

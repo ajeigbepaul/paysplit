@@ -17,16 +17,33 @@ import { AuthActionError } from "@/features/auth/components/action-feedback";
 import { logoutAction } from "@/features/auth/actions";
 import type { AuthActionState } from "@/features/auth/types";
 
-export function SignOutControl() {
+/**
+ * "Sign out of PaySplit?" confirmation. Uncontrolled with its own button by default;
+ * pass `open`/`onOpenChange` and `trigger={null}` to open it from elsewhere (the
+ * header's profile menu).
+ */
+export function SignOutControl({
+  open,
+  onOpenChange,
+  trigger,
+}: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: React.ReactNode | null;
+} = {}) {
   const [state, action, pending] = useActionState<AuthActionState, FormData>(logoutAction, null);
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" leadingIcon={<LogoutCurve size={18} aria-hidden="true" />}>
-          Sign out
-        </Button>
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger !== null && (
+        <AlertDialogTrigger asChild>
+          {trigger ?? (
+            <Button variant="outline" leadingIcon={<LogoutCurve size={18} aria-hidden="true" />}>
+              Sign out
+            </Button>
+          )}
+        </AlertDialogTrigger>
+      )}
       <AlertDialogContent icon={<LogoutCurve size={26} aria-hidden="true" />}>
         <AlertDialogTitle>Sign out of PaySplit?</AlertDialogTitle>
         <AlertDialogDescription>
