@@ -17,10 +17,10 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "jsdom",
     globals: false,
     setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    // No root `include`: projects `extends: true` would concatenate it, and the
+    // node project would then also run every jsdom component test.
     exclude: ["node_modules", ".next", "tests/e2e/**"],
     css: false,
     restoreMocks: true,
