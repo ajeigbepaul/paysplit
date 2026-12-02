@@ -64,6 +64,8 @@ export interface PasswordRequirementsProps {
   rules?: PasswordRule[];
   /** Give it an id and reference it from the password input's `aria-describedby`. */
   id?: string;
+  /** Accessible name for the list (default "Password requirements"). */
+  label?: string;
   className?: string;
 }
 
@@ -75,10 +77,11 @@ export function PasswordRequirements({
   value,
   rules = defaultPasswordRules,
   id,
+  label = "Password requirements",
   className,
 }: PasswordRequirementsProps) {
   return (
-    <ul id={id} aria-label="Password requirements" className={cn("grid gap-1.5", className)}>
+    <ul id={id} aria-label={label} className={cn("grid gap-1.5", className)}>
       {rules.map((rule) => {
         const met = rule.test(value);
         return (

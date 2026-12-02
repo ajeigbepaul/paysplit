@@ -38,7 +38,9 @@ export function SignupFlow({ initialEmail = "" }: { initialEmail?: string }) {
   );
 
   const update = (field: keyof SignupValues) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    setValues((current) => ({ ...current, [field]: event.currentTarget.value }));
+    // Read the value now: React runs the updater later, when `currentTarget` is already null.
+    const { value } = event.currentTarget;
+    setValues((current) => ({ ...current, [field]: value }));
   };
 
   if (verified) return <CreatePasswordStep />;

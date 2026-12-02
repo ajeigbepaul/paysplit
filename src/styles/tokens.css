@@ -134,6 +134,11 @@
   --color-text-table-header: #555653; /* Figma table header, 7.39:1 */
   --color-text-link: #33a7f5; /* Figma Primary 500 links. 2.63:1, below AA: owner decision (G-14) */
   --color-text-inverse: #ffffff;
+  /* Figma "Welcome to PaySplit" step cards */
+  --color-card-border-soft: #e4e4e4;
+  --color-chip-bg: #f0f1f5;
+  --color-chip-text: #9a9ba0;
+  --color-text-card-body: #4f4e55;
   --color-amount-credit: #0f9523; /* Figma table inflow amounts */
   --color-amount-debit: #c65948; /* Figma table outflow amounts */
   --color-text-auth-footer: #6c6c6c; /* Figma auth modal footer ("Don’t have an account?"), 5.29:1 */

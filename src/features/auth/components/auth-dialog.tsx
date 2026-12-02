@@ -14,6 +14,24 @@ import {
 import { cn } from "@/lib/utils/cn";
 
 /**
+ * Open state for a dialog that *is* a route (auth modals, welcome). Cache Components keeps
+ * visited routes alive in a hidden <Activity>, but the Radix portal escapes that hiding, so
+ * a stale modal would stay open under the next one. Close while hidden, reopen when shown
+ * (Next docs: guides/preserving-ui-state).
+ */
+export function useRouteDialogOpen(): boolean {
+  const [open, setOpen] = useState(true);
+  useLayoutEffect(() => {
+    // Activity re-runs this when the route is shown again (e.g. Back to /login); reopening
+    // here is the point, not a render-derived value, so the rule does not apply.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(true);
+    return () => setOpen(false);
+  }, []);
+  return open;
+}
+
+/**
  * The auth modal shell from the Figma Authentication frames: 540 wide, radius 20,
  * over the landing page with a 40% black glass overlay. Closing returns to `/`.
  *
@@ -31,17 +49,7 @@ export function AuthDialog({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  // Cache Components keeps visited routes alive in a hidden <Activity>, but the Radix
-  // portal escapes that hiding, so a stale modal would stay open under the new one.
-  // Close while hidden, reopen when shown (Next docs: guides/preserving-ui-state).
-  const [open, setOpen] = useState(true);
-  useLayoutEffect(() => {
-    // Activity re-runs this when the route is shown again (e.g. Back to /login); reopening
-    // here is the point, not a render-derived value, so the rule does not apply.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOpen(true);
-    return () => setOpen(false);
-  }, []);
+  const open = useRouteDialogOpen();
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && router.replace("/")}>

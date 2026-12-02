@@ -6,7 +6,11 @@ import { useActionState, useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { OtpInput } from "@/components/ui/otp-input";
-import { PasswordInput, PasswordRequirements } from "@/components/ui/password-input";
+import {
+  defaultPasswordRules,
+  PasswordInput,
+  PasswordRequirements,
+} from "@/components/ui/password-input";
 import { completeSetupPasswordAction, verifySignupCodeAction } from "@/features/auth/actions";
 import { AuthActionError, authFieldError } from "@/features/auth/components/action-feedback";
 import { AuthDialogActions, AuthDialogHeader } from "@/features/auth/components/auth-dialog";
@@ -81,6 +85,16 @@ export function CreatePasswordStep() {
   const rulesId = useId();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  // The five password rules plus a live "Passwords match" line, in one checklist.
+  // The server still re-checks everything (setPasswordRequestSchema).
+  const rules = [
+    ...defaultPasswordRules,
+    {
+      id: "match",
+      label: "Passwords match",
+      test: (value: string) => confirmPassword.length > 0 && value === confirmPassword,
+    },
+  ];
   const [state, formAction, pending] = useActionState<AuthActionState, FormData>(
     completeSetupPasswordAction,
     null,
@@ -110,7 +124,6 @@ export function CreatePasswordStep() {
             disabled={pending}
           />
         </FormField>
-        <PasswordRequirements id={rulesId} value={password} />
         <FormField
           label="Confirm Password"
           required
@@ -122,10 +135,13 @@ export function CreatePasswordStep() {
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+            aria-describedby={rulesId}
             required
             disabled={pending}
           />
         </FormField>
+        {/* One checklist after both fields: the five rules, then "Passwords match". */}
+        <PasswordRequirements id={rulesId} value={password} rules={rules} />
         <AuthDialogActions>
           <Button type="submit" fullWidth loading={pending}>
             Create password

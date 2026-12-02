@@ -102,4 +102,21 @@ describe("OtpInput", () => {
     boxes().forEach((b) => expect(b).toHaveAttribute("aria-invalid", "true"));
     expect(screen.getByRole("group")).toHaveAttribute("aria-describedby", "otp-error");
   });
+
+  it("submits the whole code under its name, not just the first digit", async () => {
+    // Regression: `name` sat on the first box only, so forms received "1" instead of "123456".
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <OtpInput label="Code" name="code" />
+      </form>,
+    );
+
+    await user.click(boxes()[0]!);
+    await user.keyboard("123456");
+
+    const data = new FormData(screen.getByTestId("form") as HTMLFormElement);
+    expect(data.getAll("code")).toEqual(["123456"]);
+    boxes().forEach((b) => expect(b).not.toHaveAttribute("name"));
+  });
 });

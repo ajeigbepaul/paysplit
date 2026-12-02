@@ -187,7 +187,6 @@ export function OtpInput({
               inputs.current[i] = el;
             }}
             id={i === 0 ? id : `${id}-${i}`}
-            name={name && i === 0 ? name : undefined}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -215,6 +214,8 @@ export function OtpInput({
           />
         ))}
       </div>
+      {/* The boxes are display-only; the form submits the whole code under `name`. */}
+      {name && <input type="hidden" name={name} value={value} />}
     </div>
   );
 }
