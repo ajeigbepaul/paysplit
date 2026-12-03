@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { securityHeaders } from "./src/lib/security-headers";
+
 /**
  * Next.js 16.4 configuration.
  * Rationale for each option: docs/adr/0002-framework-nextjs-16.md and 0005-data-fetching-and-caching.md
@@ -19,6 +21,15 @@ const nextConfig: NextConfig = {
     qualities: [75, 85],
   },
   poweredByHeader: false,
+  // CSP and hardening headers on every route (ADR-0011; src/lib/security-headers.ts).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({ dev: process.env.NODE_ENV === "development" }),
+      },
+    ];
+  },
   experimental: {
     serverActions: {
       // KYC documents and selfie are ≤2 MB each; avatars are compressed to ≤4 MB (API-FINDINGS A9, A27).

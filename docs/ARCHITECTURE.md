@@ -167,7 +167,7 @@ tests/e2e/                   Playwright + axe
   - All mutations, auth included, are Server Actions, which Next rejects when the `Origin` host doesn't match (ADR-0014). There is no state-changing route handler.
   - The token lives only in `server-only` modules (`lib/session.ts`, `lib/api/server-client.ts`) and is never returned to the client. (`experimental.taint` was tried and removed because it moves the app to React's experimental channel.)
   - The GET-only proxy uses an allowlist and blocks admin paths.
-  - CSP with nonces and security headers.
+  - A fixed CSP and security headers on every route (`src/lib/security-headers.ts`; nonces ruled out because they disable prerendered shells, ADR-0011).
   - BVN/NIN and account numbers are masked.
   - No `dangerouslySetInnerHTML`; no secrets in `NEXT_PUBLIC_*`.
 - **Performance:**

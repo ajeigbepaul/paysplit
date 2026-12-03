@@ -130,7 +130,7 @@ Next.js **16.4.6** (App Router, Cache Components, `proxy.ts`, Turbopack) · Reac
 - `fix(a11y): axe and keyboard pass on all routes and modals`
 - `fix(responsive): 375 / 768 / 1024 / 1440 pass` (G-13)
 - `perf: resolve blocking-route warnings, verify instant navigations on a prod build` (ADR-0005)
-- `chore(security): csp with nonces and security headers` (ADR-0011)
+- `chore(security): csp and security headers` (ADR-0011; fixed policy, not nonces) ✅
 - `test(e2e): core journey on desktop and mobile`
 - `docs: add QA-CHECKLIST.md`
 
