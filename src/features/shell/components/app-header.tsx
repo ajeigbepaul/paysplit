@@ -48,13 +48,13 @@ export function AppHeader({
       <div className="flex h-[63px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-9">
         <Link
           href="/dashboard"
-          className="flex shrink-0 items-center gap-[9px] text-md font-medium text-text md:w-[216px]"
+          className="flex shrink-0 items-center gap-[9px] text-md font-medium text-text lg:w-[216px]"
         >
           <BrandMark />
           Paysplit
         </Link>
 
-        <nav aria-label="Primary" className="hidden h-full md:block">
+        <nav aria-label="Primary" className="hidden h-full lg:block">
           <ul className="flex h-full items-stretch">
             {NAV.map((item) => {
               const active = item.match.some(
@@ -80,7 +80,7 @@ export function AppHeader({
           </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:w-[216px]">
+        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 lg:w-[216px]">
           <NotificationBell className={iconButton} />
           {/* Global search has no API or design behaviour yet (FIGMA-GAPS G-23). */}
           <button
@@ -111,7 +111,7 @@ export function AppHeader({
         </div>
       </div>
       {/* Below md the primary nav moves to a scrollable row under the bar (not in Figma, G-55). */}
-      <nav aria-label="Primary" className="border-t border-card-border-soft md:hidden">
+      <nav aria-label="Primary" className="border-t border-card-border-soft lg:hidden">
         <ul className="flex h-11 [scrollbar-width:none] items-stretch gap-1 overflow-x-auto px-2">
           {NAV.map((item) => {
             const active = item.match.some(

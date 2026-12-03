@@ -99,7 +99,7 @@ export function RecentActivity({ initial, limit }: { initial: Page | null; limit
           <div
             role="tablist"
             aria-label="Filter activity"
-            className="flex h-[39px] items-center rounded-[12px] border border-card-border-soft bg-[#e4e4e4]/30 p-[1.5px]"
+            className="flex h-[39px] max-w-full items-center overflow-x-auto rounded-[12px] border border-card-border-soft bg-[#e4e4e4]/30 p-[1.5px]"
           >
             {TABS.map((t) => (
               <button
@@ -109,7 +109,7 @@ export function RecentActivity({ initial, limit }: { initial: Page | null; limit
                 aria-selected={tab === t.value}
                 onClick={() => setTab(t.value)}
                 className={cn(
-                  "h-9 cursor-pointer rounded-[10px] px-3 text-sm leading-[17px] text-black",
+                  "h-9 shrink-0 cursor-pointer rounded-[10px] px-2.5 text-sm leading-[17px] whitespace-nowrap text-black sm:px-3",
                   tab === t.value && "bg-white shadow-xs",
                 )}
               >
@@ -187,13 +187,13 @@ export function RecentActivity({ initial, limit }: { initial: Page | null; limit
       </div>
 
       {rows.length > 0 && (
-        <div className="flex items-center justify-between px-4 pt-3 pb-1 text-sm">
+        <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-1 text-sm">
           <p className="leading-[17px] text-text-footnote">
             Showing {rows.length} of {data?.total ?? rows.length} activity entries
           </p>
           <Link
             href={"/transactions" as Route}
-            className="flex items-center gap-1 leading-[17px] text-text-link hover:underline"
+            className="flex shrink-0 items-center gap-1 leading-[17px] whitespace-nowrap text-text-link hover:underline"
           >
             View Full Ledger
             <ArrowRight2 size={14} aria-hidden="true" />

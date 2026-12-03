@@ -81,7 +81,7 @@ export function CashFlowCard({ initial }: { initial: CashFlow | null }) {
             </span>
           </p>
         </div>
-        <div className="flex items-center gap-6 pt-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-6">
           <ul
             className="flex items-center gap-5 text-sm leading-[17px] text-text"
             aria-label="Legend"
@@ -105,7 +105,11 @@ export function CashFlowCard({ initial }: { initial: CashFlow | null }) {
         </div>
       </div>
 
-      <div aria-busy={isFetching} className={cn("mt-5", isFetching && "opacity-60")}>
+      {/* Phones: the chart keeps a readable width and scrolls sideways inside the card. */}
+      <div
+        aria-busy={isFetching}
+        className={cn("-mx-5 mt-5 overflow-x-auto px-5", isFetching && "opacity-60")}
+      >
         {isError && !data ? (
           <p className="py-16 text-center text-sm text-text-muted">
             We couldn’t load the cash flow. Please refresh to try again.
@@ -128,11 +132,11 @@ function Chart({ bars }: { bars: ChartBar[] }) {
   const axis = [...ticks, 0, ...ticks.toReversed().map((t) => -t)];
 
   return (
-    <div className="flex gap-3">
+    <div className="flex min-w-[560px] gap-3 md:min-w-0">
       {/* Y axis: ₦max … ₦0 … -₦max. */}
       <ol
         aria-hidden="true"
-        className="flex h-[296px] w-10 flex-col justify-between text-right text-[11px] leading-[13px] text-text-table-header"
+        className="flex h-[296px] w-11 shrink-0 flex-col justify-between text-right text-[11px] leading-[13px] whitespace-nowrap text-text-table-header"
       >
         {axis.map((tick) => (
           <li key={tick} className="leading-none">

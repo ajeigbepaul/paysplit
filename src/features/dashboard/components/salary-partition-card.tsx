@@ -88,7 +88,7 @@ export function SalaryPartitionCard({ partition }: { partition: DashboardSummary
             <span className="text-[10px] leading-3 text-growth">{Math.round(left)}% Left</span>
           </div>
         </div>
-        <ul className="mt-auto grid grid-cols-2 gap-4 pt-8">
+        <ul className="mt-auto grid grid-cols-2 gap-2 pt-8 sm:gap-4">
           <Total label="Wallets" amount={wallets} tone="bg-brand" href="/destinations" />
           <Total
             label="Beneficiaries"
@@ -117,16 +117,16 @@ function Total({
     <li>
       <Link
         href={href as Route}
-        className="group flex items-center gap-3 rounded-lg py-1 pr-1 hover:bg-ink-50"
+        className="group flex min-w-0 items-center gap-2 rounded-lg py-1 pr-1 hover:bg-ink-50 sm:gap-3"
       >
-        <span aria-hidden="true" className={`h-10 w-1 rounded-full ${tone}`} />
-        <span className="flex flex-1 flex-col">
-          <span className="text-lg leading-[22px] font-medium text-text tabular-nums">
+        <span aria-hidden="true" className={`h-10 w-1 shrink-0 rounded-full ${tone}`} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-base truncate leading-[22px] font-medium text-text tabular-nums sm:text-lg">
             {money(amount)}
           </span>
           <span className="text-xs leading-[15px] text-text-table-header">{label}</span>
         </span>
-        <ArrowRight2 size={18} aria-hidden="true" className="text-text" />
+        <ArrowRight2 size={18} aria-hidden="true" className="shrink-0 text-text" />
       </Link>
     </li>
   );

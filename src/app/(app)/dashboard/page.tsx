@@ -57,7 +57,7 @@ async function Dashboard() {
       />
       <OnboardingBanner onboarding={onboarding} />
 
-      <div className="grid gap-5 px-5 pt-5 sm:px-9 md:grid-cols-3 xl:grid-cols-[1fr_repeat(3,minmax(0,293px))] xl:items-end">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 px-5 pt-5 sm:px-9 md:grid-cols-3 xl:grid-cols-[1fr_repeat(3,minmax(0,293px))] xl:items-end">
         <div className="md:col-span-3 xl:col-span-1">
           <BalanceSummary
             account={summary.salaryAccount}
@@ -68,7 +68,7 @@ async function Dashboard() {
         <StatCards summary={summary} />
       </div>
 
-      <div className="m-3 grid gap-4 rounded-[32px] border border-card-border-soft bg-white p-2 sm:m-5 sm:p-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="m-3 grid grid-cols-[minmax(0,1fr)] gap-4 rounded-[32px] border border-card-border-soft bg-white p-2 sm:m-5 sm:p-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <CashFlowCard initial={data.cashFlow} />
         <SalaryPartitionCard partition={summary.partition} />
         <RecentActivity initial={data.recent} limit={RECENT_LIMIT} />
