@@ -7,12 +7,13 @@
 
 - **Complete:** Phases 0–6 and 8–9 (design system, data layer, auth, KYC, setup checklist, dashboard, destinations, transactions, settings, notifications). From Phase 7, the Split Rules page (summary, allocation bar, rules table, create / edit / pause / delete). From Phase 10, the security headers and the 375 px phone pass.
 - **Deferred:** Run Now and Split History (Phase 7) wait for a design (FIGMA-GAPS G-03). Analytics has no design.
-- **Left:** the rest of Phase 10 (keyboard and axe pass on every route, 768 / 1024 breakpoints, end-to-end journey test, QA checklist) and Phase 11 (Vercel production deployment and smoke test, demo video).
+- **Deployed:** https://paysplit-two.vercel.app (Vercel). Live check: pages load, signed-out routes redirect to login, security headers are sent, and the BFF rejects unauthenticated calls.
+- **Left:** the rest of Phase 10 (keyboard and axe pass on every route, end-to-end journey test, QA checklist) and the demo video.
 
 ## Deliverables (Talent Nation checklist)
 
 - [x] **Public** GitHub repo with a README (setup, how to run, approach)
-- [ ] Live URL on a free host (Vercel), pointed at the provided API
+- [x] Live URL on a free host (Vercel), pointed at the provided API: https://paysplit-two.vercel.app
 - [ ] 3–5 minute demo video
 - [x] Tool-choice writeup ([`docs/TOOLS.md`](TOOLS.md)). **Required.**
 

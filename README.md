@@ -2,7 +2,7 @@
 
 The web app for **PaySplit**, a fintech product that automatically splits a user's salary into savings wallets and transfers to beneficiaries, using rules the user defines. It is built for the Talent Nation Frontend Engineer assessment and runs against the provided PaySplit API.
 
-- **Live URL:** _to be added after the Vercel deployment_
+- **Live URL:** https://paysplit-two.vercel.app
 - **Demo video:** _to be added_
 - **Tool-choice writeup:** [docs/TOOLS.md](docs/TOOLS.md)
 
