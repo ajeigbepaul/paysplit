@@ -3,22 +3,22 @@
 > Talent Nation · Frontend Engineer take-home · Timebox 2 days · **Deadline: 2026-12-04 10:54**
 > Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · Decisions: [ADRs](README.md#architecture-decision-records) · Findings: [API](API-FINDINGS.md), [Figma](FIGMA-GAPS.md)
 
-## Current status
+## Current status (2026-12-03)
 
-- **Complete:** Phases 0–2, including the shared eligibility foundation.
-- **In progress:** Phase 3 auth flows are implemented, including a sign-out confirmation on the temporary dashboard route. The app shell is still ahead.
-- **Next:** Build the Phase 4 app shell and KYC flow, then replace the temporary dashboard with the Phase 5 dashboard and setup experience.
+- **Complete:** Phases 0–6 and 8–9 (design system, data layer, auth, KYC, setup checklist, dashboard, destinations, transactions, settings, notifications). From Phase 7, the Split Rules page (summary, allocation bar, rules table, create / edit / pause / delete). From Phase 10, the security headers and the 375 px phone pass.
+- **Deferred:** Run Now and Split History (Phase 7) wait for a design (FIGMA-GAPS G-03). Analytics has no design.
+- **Left:** the rest of Phase 10 (keyboard and axe pass on every route, 768 / 1024 breakpoints, end-to-end journey test, QA checklist) and Phase 11 (Vercel production deployment and smoke test, demo video).
 
 ## Deliverables (Talent Nation checklist)
 
-- [ ] **Public** GitHub repo with a README (setup, how to run, approach)
+- [x] **Public** GitHub repo with a README (setup, how to run, approach)
 - [ ] Live URL on a free host (Vercel), pointed at the provided API
 - [ ] 3–5 minute demo video
-- [ ] Tool-choice writeup (`docs/TOOLS.md`). **Required.**
+- [x] Tool-choice writeup ([`docs/TOOLS.md`](TOOLS.md)). **Required.**
 
 ## Stack at a glance
 
-Next.js **16.4.6** (App Router, Cache Components, `proxy.ts`, Turbopack) · React 19.3 · TypeScript strict · Tailwind v4 · Radix/shadcn · Iconsax · TanStack Query 5 · React Hook Form + Zod 4 · Recharts · @react-pdf/renderer · Vitest + MSW · Playwright + axe · Vercel.
+Next.js **16.4.6** (App Router, Cache Components, `proxy.ts`, Turbopack) · React 19.3 · TypeScript strict · Tailwind v4 · Radix · Iconsax · TanStack Query 5 · Zod 4 · Vitest + MSW · Playwright + axe · Vercel. (React Hook Form, Recharts and @react-pdf/renderer were planned and not needed; see [TOOLS.md](TOOLS.md).)
 
 ## Working rules
 

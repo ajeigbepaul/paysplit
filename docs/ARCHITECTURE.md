@@ -41,8 +41,8 @@ flowchart LR
 | Session and security      | BFF, httpOnly cookie, Server Actions (auth included), GET-only proxy, CSP                                             | [0003](adr/0003-bff-session-httponly-cookie.md), [0014](adr/0014-auth-mutations-as-server-actions.md), [0011](adr/0011-hosting-and-environments.md) |
 | Money                     | Integer kobo, `lib/money.ts`                                                                                          | [0004](adr/0004-money-as-integer-kobo.md)                                                                                                           |
 | Data and caching          | Cache Components (`'use cache'` for reference data only), Suspense streaming, TanStack Query v5 for interactive views | [0005](adr/0005-data-fetching-and-caching.md)                                                                                                       |
-| Validation                | Zod 4 for API responses and forms; React Hook Form                                                                    | [0006](adr/0006-runtime-validation-zod.md)                                                                                                          |
-| UI                        | Tailwind v4 tokens, Radix (via shadcn), cva, Iconsax, Inter, Recharts                                                 | [0007](adr/0007-ui-stack-and-design-tokens.md)                                                                                                      |
+| Validation                | Zod 4 for API responses and Server Action inputs; forms use `useActionState` or plain state                           | [0006](adr/0006-runtime-validation-zod.md)                                                                                                          |
+| UI                        | Tailwind v4 tokens, Radix, cva, Iconsax, Inter plus Figma's other families; charts hand-built to Figma                | [0007](adr/0007-ui-stack-and-design-tokens.md)                                                                                                      |
 | Conflicts between sources | API > Brief > Figma > PRD                                                                                             | [0008](adr/0008-source-of-truth-precedence.md)                                                                                                      |
 | Testing                   | Vitest, Testing Library, MSW, Playwright, axe                                                                         | [0009](adr/0009-testing-strategy.md)                                                                                                                |
 | Git and CI                | Conventional Commits, phase branches, GitHub Actions                                                                  | [0010](adr/0010-conventional-commits-and-branching.md)                                                                                              |
@@ -65,7 +65,7 @@ flowchart LR
 
 ### 3.2 Mutation (write)
 
-1. A form (React Hook Form + Zod) submits to a **Server Action** built with `createAction(schema, handler)` (`lib/api/action.ts`). The button is disabled while pending.
+1. A form (controlled state or `useActionState`) submits to a **Server Action** built with `createAction(schema, handler)` (`lib/api/action.ts`). The button is disabled while pending.
 2. The action validates again (plain object or `FormData`), re-reads the session (unless it is a public auth action), and calls upstream with `apiFetch(..., { token })`.
 3. Success → `refresh()` (and `updateTag` if the private-cache optimisation is on) → returns `{ ok: true, data }`. The client invalidates the matching TanStack keys and shows a toast.
 4. Failure → `ApiError` → `{ ok: false, error: { code, message, status?, fieldErrors?, retryAfterSeconds? } }`, with copy and the form field from `lib/api/error-messages.ts`. The form shows the field error or an alert. An upstream 401 also clears the session. **No automatic retry.**
@@ -172,7 +172,7 @@ tests/e2e/                   Playwright + axe
   - No `dangerouslySetInnerHTML`; no secrets in `NEXT_PUBLIC_*`.
 - **Performance:**
   - Static shells with partial prefetching; Suspense streaming.
-  - `next/font`; dynamic imports for charts, PDF and camera.
+  - `next/font` self-hosts every family; the camera loads only on the liveness step.
   - Route-level `loading.tsx`.
   - Web Vitals via Vercel Speed Insights.
 
@@ -180,7 +180,7 @@ tests/e2e/                   Playwright + axe
 
 See [API-FINDINGS.md](API-FINDINGS.md) (⚠️ rows) and [FIGMA-GAPS.md](FIGMA-GAPS.md). The main ones:
 
-- PDF statements and receipts are generated client-side.
+- Receipts download as PNG (drawn client-side) and statements as the API's CSV; there is no PDF.
 - The percentage base is ambiguous upstream.
 - Avatars are capped at 4 MB.
 - There are no idempotency keys upstream.
