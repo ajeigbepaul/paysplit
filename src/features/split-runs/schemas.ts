@@ -35,6 +35,11 @@ export const splitRunSchema = z.looseObject({
   totalAllocated: nullableKobo,
   totalAmount: nullableKobo,
   remainder: nullableKobo,
+  /** Live shape (A35): what went to wallets and to beneficiaries, and transfer fees. */
+  baseAmount: nullableKobo,
+  toWallets: nullableKobo,
+  toBeneficiaries: nullableKobo,
+  fees: nullableKobo,
   createdAt: z.string().optional(),
   completedAt: optionalText,
   transactionCount: z.number().int().optional(),

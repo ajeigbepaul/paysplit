@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toaster";
 import { useDestinationsRefresh } from "@/features/destinations/components/create-flows";
 import { ConfirmDeleteDialog } from "@/features/destinations/components/manage-dialogs";
+import { RunNowButton } from "@/features/split-runs/components/run-now-dialog";
 import { RuleDialog } from "@/features/destinations/components/rule-dialog";
 import { LedgerSearch, LedgerTabs, useDebounced } from "@/features/transactions/components/ledger";
 import { endpoints } from "@/lib/api/endpoints";
@@ -89,14 +90,17 @@ export function SplitRulesView() {
         title="Split Rules"
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Split Rules" }]}
         actions={
-          <Button
-            type="button"
-            onClick={() => setCreating(true)}
-            leadingIcon={<Add size={16} aria-hidden="true" />}
-            className="h-15! gap-2 rounded-[12px] px-4 text-sm leading-[1.3] font-normal"
-          >
-            Add New Rule
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <RunNowButton onCompleted={refresh} />
+            <Button
+              type="button"
+              onClick={() => setCreating(true)}
+              leadingIcon={<Add size={16} aria-hidden="true" />}
+              className="h-15! gap-2 rounded-[12px] px-4 text-sm leading-[1.3] font-normal"
+            >
+              Add New Rule
+            </Button>
+          </div>
         }
         className="px-5 py-5 sm:px-9"
       />

@@ -45,7 +45,7 @@ The brief asks for "the framework, libraries and tools you used, and why". This 
 
 | Tool                                                  | Why                                                                                                                                                        |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vitest**                                            | Fast unit, component and server tests with native ESM and TypeScript. 651 tests. ([ADR-0009](adr/0009-testing-strategy.md))                                |
+| **Vitest**                                            | Fast unit, component and server tests with native ESM and TypeScript. 657 tests. ([ADR-0009](adr/0009-testing-strategy.md))                                |
 | **Testing Library + user-event + jsdom**              | Component tests that act like a user: by role, label and text.                                                                                             |
 | **MSW**                                               | Mocks the PaySplit API at the network layer, with fixtures recorded from the sandbox (PII stripped by `scripts/capture-payloads.mjs`).                     |
 | **Playwright + @axe-core/playwright**                 | Real-browser smoke tests and automated accessibility scans of the living style guide (`/design-system`).                                                   |

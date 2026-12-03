@@ -6,7 +6,8 @@
 ## Current status (2026-12-03)
 
 - **Complete:** Phases 0–6 and 8–9 (design system, data layer, auth, KYC, setup checklist, dashboard, destinations, transactions, settings, notifications). From Phase 7, the Split Rules page (summary, allocation bar, rules table, create / edit / pause / delete). From Phase 10, the security headers and the 375 px phone pass.
-- **Deferred:** Run Now and Split History (Phase 7) wait for a design (FIGMA-GAPS G-03). Analytics has no design.
+- **Run Now** is built without a design (FIGMA-GAPS G-04), since the Project Scope and PRD both require a manual run.
+- **Deferred:** Split History waits for a design (FIGMA-GAPS G-03). Analytics has no design.
 - **Deployed:** https://paysplit-two.vercel.app (Vercel). Live check: pages load, signed-out routes redirect to login, security headers are sent, and the BFF rejects unauthenticated calls.
 - **Left:** the rest of Phase 10 (keyboard and axe pass on every route, end-to-end journey test, QA checklist) and the demo video.
 
