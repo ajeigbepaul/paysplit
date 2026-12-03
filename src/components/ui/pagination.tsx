@@ -31,10 +31,18 @@ export function pageItems(page: number, pageCount: number): PageItem[] {
   return items;
 }
 
+/** Figma "Buttons": 33 px circles, 12/140 % medium; the current page is a black dot. */
 const pageButton =
-  "inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:size-10";
+  "inline-flex size-[33px] cursor-pointer items-center justify-center rounded-full text-xs leading-[1.4] font-medium tabular-nums transition-colors";
 
-/** Figma table footer: "Showing 11–20 of 45" + previous / pages / next. */
+/** Figma previous / next: 32 px circles, #F2F2F2 with a black chevron; #F9F9F9 and #D8D8D8 when disabled. */
+const stepButton =
+  "inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-[#f2f2f2] text-black transition-colors hover:bg-ink-100 disabled:cursor-not-allowed disabled:bg-tab-track disabled:text-[#d8d8d8]";
+
+/**
+ * Figma table footer: "Showing 10 of 2,045 activity entries" (14 px, #7C7C7C) and
+ * previous · 1 2 3 4 5 … 10 · next. Short screens get the same controls, wrapped.
+ */
 export function Pagination({
   page,
   pageSize,
@@ -45,61 +53,66 @@ export function Pagination({
 }: PaginationProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), pageCount);
-  const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
-  const to = Math.min(total, current * pageSize);
+  const shown = total === 0 ? 0 : Math.min(pageSize, total - (current - 1) * pageSize);
 
   return (
     <div className={cn("flex flex-col items-center justify-between gap-3 sm:flex-row", className)}>
-      <p className="text-sm text-text-muted tabular-nums" aria-live="polite">
-        Showing {from === to ? to : `${from}–${to}`} of {total} {itemLabel}
+      <p className="text-sm leading-[17px] text-text-footnote tabular-nums" aria-live="polite">
+        Showing {shown.toLocaleString("en-NG")} of {total.toLocaleString("en-NG")} {itemLabel}
       </p>
       {pageCount > 1 && (
         <nav aria-label="Pagination">
-          <ul className="flex items-center gap-0.5 sm:gap-1">
+          <ul className="flex items-center gap-3">
             <li>
               <button
                 type="button"
-                className={cn(pageButton, "text-text hover:bg-ink-100")}
+                className={stepButton}
                 onClick={() => onPageChange(current - 1)}
                 disabled={current <= 1}
                 aria-label="Previous page"
               >
-                <ArrowLeft2 size={18} aria-hidden="true" />
+                <ArrowLeft2 size={14} aria-hidden="true" />
               </button>
             </li>
-            {pageItems(current, pageCount).map((item) =>
-              typeof item === "number" ? (
-                <li key={item}>
-                  <button
-                    type="button"
-                    className={cn(
-                      pageButton,
-                      item === current
-                        ? "bg-primary-50 font-semibold text-brand-strong ring-1 ring-brand-strong"
-                        : "text-text hover:bg-ink-100",
-                    )}
-                    onClick={() => onPageChange(item)}
-                    aria-current={item === current ? "page" : undefined}
-                    aria-label={`Page ${item}`}
-                  >
-                    {item}
-                  </button>
-                </li>
-              ) : (
-                <li key={item} aria-hidden="true" className="px-1 text-text-muted">
-                  …
-                </li>
-              ),
-            )}
+            <li>
+              <ul className="flex items-center">
+                {pageItems(current, pageCount).map((item) =>
+                  typeof item === "number" ? (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        className={cn(
+                          pageButton,
+                          item === current ? "bg-black text-white" : "text-black hover:bg-ink-100",
+                        )}
+                        onClick={() => onPageChange(item)}
+                        aria-current={item === current ? "page" : undefined}
+                        aria-label={`Page ${item}`}
+                      >
+                        {item}
+                      </button>
+                    </li>
+                  ) : (
+                    <li
+                      key={item}
+                      aria-hidden="true"
+                      className="flex size-[33px] items-center justify-center text-xs font-medium text-black"
+                    >
+                      ...
+                    </li>
+                  ),
+                )}
+              </ul>
+            </li>
             <li>
               <button
                 type="button"
-                className={cn(pageButton, "text-text hover:bg-ink-100")}
+                className={stepButton}
                 onClick={() => onPageChange(current + 1)}
                 disabled={current >= pageCount}
                 aria-label="Next page"
               >
-                <ArrowRight2 size={18} aria-hidden="true" />
+                <ArrowRight2 size={14} aria-hidden="true" />
               </button>
             </li>
           </ul>

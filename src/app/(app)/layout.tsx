@@ -22,5 +22,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
 async function Header() {
   const me = await getCurrentUser("/dashboard");
-  return <AppHeader firstName={displayFirstName(me)} avatarUrl={me.user.profileImageUrl} />;
+  const firstName = displayFirstName(me);
+  const fullName = [me.user.firstName, me.user.lastName].filter(Boolean).join(" ") || firstName;
+  return (
+    <AppHeader firstName={firstName} fullName={fullName} avatarUrl={me.user.profileImageUrl} />
+  );
 }

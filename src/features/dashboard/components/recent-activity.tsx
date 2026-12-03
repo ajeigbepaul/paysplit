@@ -4,19 +4,27 @@ import { useDeferredValue, useState } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowRight2, MoneyRecive, MoneySend, SearchNormal1 } from "iconsax-reactjs";
+import { ArrowRight2, SearchNormal1 } from "iconsax-reactjs";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { statusConfig } from "@/components/ui/status-pill";
 import { transactionKeys } from "@/features/transactions/keys";
 import {
   transactionPageSchema,
   transactionsQuerySchema,
   type Transaction,
 } from "@/features/transactions/schemas";
-import { mapDirection, mapTransactionStatus } from "@/features/transactions/status";
+import {
+  CategoryChip,
+  DestinationIcon,
+  StatusBadge,
+} from "@/features/transactions/components/transaction-parts";
+import {
+  categoryLabel,
+  signedAmount,
+  transactionKind,
+  transactionName,
+} from "@/features/transactions/view";
 import { endpoints } from "@/lib/api/endpoints";
-import { formatKobo, type Kobo } from "@/lib/money";
 import { bffFetch } from "@/lib/query/browser-fetch";
 import { cn } from "@/lib/utils/cn";
 
@@ -209,12 +217,9 @@ function Row({
   selected: boolean;
   onSelect: (on: boolean) => void;
 }) {
-  const direction = mapDirection(row.direction, row.signedAmount);
-  const status = mapTransactionStatus(row.status);
-  const name =
-    row.destination?.name ?? row.description ?? row.narration ?? row.reference ?? "Transaction";
-  const amount = Math.abs(row.signedAmount ?? row.amount ?? 0);
-  const DirectionIcon = direction === "in" ? MoneyRecive : MoneySend;
+  const kind = transactionKind(row);
+  const name = transactionName(row);
+  const amount = signedAmount(row);
   return (
     <tr
       data-selected={selected || undefined}
@@ -230,14 +235,9 @@ function Row({
       </td>
       <td className="pl-[14px]">
         <span className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="flex size-5 items-center justify-center rounded-[3px] bg-brand/5 text-brand"
-          >
-            <DirectionIcon size={14} />
-          </span>
+          <DestinationIcon kind={kind} />
           <Link
-            href={`/transactions/${row.id}` as Route}
+            href={`/transactions?tx=${encodeURIComponent(row.id)}` as Route}
             className="after:absolute after:inset-0 focus-visible:outline-none"
           >
             {name}
@@ -245,52 +245,19 @@ function Row({
         </span>
       </td>
       <td>
-        {row.category?.name ? (
-          <span className="rounded-[8px] border border-card-border-soft bg-tab-track px-3 py-1 text-black">
-            {row.category.name}
-          </span>
-        ) : (
-          <span className="text-text-muted">—</span>
-        )}
+        <CategoryChip name={categoryLabel(row)} />
       </td>
       <td className="whitespace-nowrap">{shortDate(row.createdAt) ?? "—"}</td>
       <td>
-        {status === "unknown" ? (
-          <span className="text-text-muted">{row.status ?? "—"}</span>
-        ) : (
-          <StatusBadge status={status} />
-        )}
+        <StatusBadge status={row.status} />
       </td>
+      {/* Figma dashboard: every amount in Primary 500, signed; the ledger colours by kind. */}
       <td className="font-medium whitespace-nowrap text-text-link tabular-nums">
-        {direction === "out" ? "-" : direction === "in" ? "+" : ""}
-        {formatKobo(amount as Kobo, { decimals: "auto" })}
+        {amount.startsWith("-") ? amount : `+${amount}`}
       </td>
       <td className="pr-4 text-right">
         <ArrowRight2 size={20} aria-hidden="true" className="inline" />
       </td>
     </tr>
-  );
-}
-
-const BADGE_TONES: Record<string, string> = {
-  success: "bg-success-bg text-success-text",
-  warning: "bg-warning-bg text-warning-text",
-  error: "bg-error-bg text-error-text",
-  info: "bg-info-bg text-info-text",
-  neutral: "bg-neutral-bg text-neutral-text",
-};
-
-/** Figma table badge: text only, 12/140 % medium, padding 4 × 8, radius 12.5. */
-function StatusBadge({ status }: { status: keyof typeof statusConfig }) {
-  const config = statusConfig[status];
-  return (
-    <span
-      className={cn(
-        "inline-flex rounded-[12.5px] px-2 py-1 text-xs leading-[1.4] font-medium",
-        BADGE_TONES[config.tone],
-      )}
-    >
-      {config.label}
-    </span>
   );
 }

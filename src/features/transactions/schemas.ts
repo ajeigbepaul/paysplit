@@ -17,7 +17,8 @@ export const TRANSACTION_STATUSES = ["pending", "success", "failed", "reversed"]
 
 /** Where the money went (or came from). Shape undocumented: loose. */
 export const counterpartySchema = z.looseObject({
-  id: idSchema.optional(),
+  /** `null` for the salary account itself (recorded 2026-12-03). */
+  id: idSchema.nullable().optional(),
   type: z.string().optional(),
   name: z.string().optional(),
   accountNumber: optionalText,
@@ -38,6 +39,8 @@ export const transactionSchema = z.looseObject({
   signedAmount: nullableKobo,
   fee: nullableKobo,
   narration: optionalText,
+  /** Display line, e.g. "Transfer from United Nations" (recorded 2026-12-03, A31). */
+  title: optionalText,
   description: optionalText,
   category: embeddedCategorySchema.nullable().optional(),
   destination: counterpartySchema.nullable().optional(),

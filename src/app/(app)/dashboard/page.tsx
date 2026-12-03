@@ -62,7 +62,6 @@ async function Dashboard() {
           <BalanceSummary
             account={summary.salaryAccount}
             fullName={fullName}
-            tier={summary.tier}
             avatarUrl={me.user.profileImageUrl}
           />
         </div>

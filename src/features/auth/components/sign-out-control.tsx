@@ -44,16 +44,39 @@ export function SignOutControl({
           )}
         </AlertDialogTrigger>
       )}
-      <AlertDialogContent icon={<LogoutCurve size={26} aria-hidden="true" />}>
-        <AlertDialogTitle>Sign out of PaySplit?</AlertDialogTitle>
-        <AlertDialogDescription>
-          You&apos;ll be signed out on all devices. You can sign in again at any time.
-        </AlertDialogDescription>
-        <AuthActionError state={state} />
-        <form action={action} className="w-full">
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-            <Button type="submit" variant="destructive" loading={pending}>
+      {/*
+        Figma "Sign out of Paysplit?" (400 × 225, radius 20, Shadow/xl), pinned 28 px from
+        the top-right corner: left-aligned text, a divider, then Cancel / Sign out.
+      */}
+      <AlertDialogContent
+        placement="top-right"
+        inset={28}
+        className="w-[calc(100%-2rem)] max-w-[400px] items-stretch gap-0 rounded-[20px] bg-white p-0 text-left shadow-[0_20px_24px_-4px_rgb(16_24_40/0.1),0_8px_8px_-4px_rgb(16_24_40/0.04)]"
+      >
+        <div className="flex flex-col gap-1 px-6 pt-6 pb-5">
+          <AlertDialogTitle className="text-lg leading-7 font-medium text-[#101828]">
+            Sign out of Paysplit?
+          </AlertDialogTitle>
+          <AlertDialogDescription className="mt-0 text-sm leading-5 text-[#475467]">
+            If you sign out You&apos;ll need to sign in again to access your account.
+          </AlertDialogDescription>
+        </div>
+        <div className="px-6 pb-4 empty:hidden">
+          <AuthActionError state={state} />
+        </div>
+        <form action={action} className="w-full border-t border-[#e4e7ec] px-6 pt-6 pb-6">
+          <AlertDialogFooter className="grid-cols-2 gap-3">
+            <AlertDialogCancel
+              disabled={pending}
+              className="h-15! rounded-[12px] border border-border-input bg-white text-md font-normal text-[#344054] shadow-xs hover:bg-ink-50"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <Button
+              type="submit"
+              loading={pending}
+              className="h-15! rounded-[12px] text-md font-medium shadow-xs"
+            >
               Sign out
             </Button>
           </AlertDialogFooter>

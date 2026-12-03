@@ -4,6 +4,8 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils/cn";
 
+import { topRightPlacement } from "./dialog";
+
 import { buttonVariants } from "./button";
 
 export const AlertDialog = AlertDialogPrimitive.Root;
@@ -26,9 +28,12 @@ export function AlertDialogContent({
   className,
   icon,
   tone = "destructive",
+  placement = "center",
+  inset = 0,
+  style,
   children,
   ...props
-}: AlertDialogContentProps) {
+}: AlertDialogContentProps & { placement?: "center" | "top-right"; inset?: number }) {
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
@@ -37,8 +42,14 @@ export function AlertDialogContent({
           "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-5 rounded-card bg-surface-raised p-6 text-center shadow-modal outline-none",
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          placement === "top-right" && topRightPlacement,
           className,
         )}
+        style={
+          placement === "top-right"
+            ? ({ ...style, "--dialog-inset": `${inset}px` } as React.CSSProperties)
+            : style
+        }
         {...props}
       >
         {icon && (

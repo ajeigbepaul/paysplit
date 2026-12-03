@@ -2,12 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, TickCircle } from "iconsax-reactjs";
+import { ArrowRight, CloseCircle, TickCircle } from "iconsax-reactjs";
 
 import onboardingId from "@/assets/dashboard/onboarding-id.png";
 
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { Onboarding } from "@/features/onboarding/schemas";
 import { useSetupChecklist } from "@/features/setup/components/setup-checklist-provider";
 import { mapKycStatus } from "@/features/kyc/status";
@@ -51,8 +58,8 @@ export function OnboardingBanner({ onboarding }: { onboarding: Onboarding | unde
               <p className="text-sm leading-6 text-onboarding-text">{message}</p>
             </div>
           </div>
-          <Popover>
-            <PopoverTrigger asChild>
+          <Dialog>
+            <DialogTrigger asChild>
               <Button
                 type="button"
                 trailingIcon={<ArrowRight size={16} aria-hidden="true" />}
@@ -60,9 +67,9 @@ export function OnboardingBanner({ onboarding }: { onboarding: Onboarding | unde
               >
                 Complete Onboarding
               </Button>
-            </PopoverTrigger>
+            </DialogTrigger>
             <ProgressCard percent={percent} kycDone={kycDone} setupDone={setupDone} />
-          </Popover>
+          </Dialog>
         </div>
       </section>
     </div>
@@ -80,35 +87,49 @@ function ProgressCard({
 }) {
   const { openSetup, available } = useSetupChecklist();
   return (
-    <PopoverContent
-      align="end"
-      aria-label="Complete onboarding"
-      className="w-[420px] rounded-[20px] border-card-border-soft bg-tab-track p-2"
+    // Figma "Financial" (420 wide, #F9F9F9, radius 24, padding 8), 38 px from the top-right.
+    <DialogContent
+      placement="top-right"
+      inset={38}
+      hideClose
+      overlayClassName="bg-overlay-landing backdrop-blur-md"
+      className="gap-4 border border-card-border-soft bg-tab-track p-2 sm:max-w-[420px] sm:rounded-[24px]"
     >
-      <p className="px-4 pt-3 pb-4 text-lg text-text">Complete Onboarding</p>
-      <div className="rounded-[18px] border border-card-border-soft bg-white">
-        <div className="flex items-center gap-4 border-b border-card-border-soft p-5">
-          <div className="flex-1">
-            <h2 className="text-[26px] leading-[30px] font-semibold text-black">
+      <div className="flex items-center justify-between px-5 pt-3">
+        <DialogTitle className="text-lg leading-[22px] font-normal text-text">
+          Complete Onboarding
+        </DialogTitle>
+        <DialogClose
+          aria-label="Close"
+          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-500 hover:bg-ink-100"
+        >
+          <CloseCircle size={20} aria-hidden="true" />
+        </DialogClose>
+      </div>
+      <div className="flex flex-col gap-5 rounded-[20px] border border-card-border-soft bg-white py-5">
+        <div className="flex items-center gap-9 px-5">
+          <div className="flex w-[210px] flex-col gap-3">
+            <p className="text-2xl leading-[29px] font-semibold text-black">
               Complete your account setup
-            </h2>
-            <p className="mt-3 text-xs leading-[15px] text-black">
+            </p>
+            <DialogDescription className="text-xs leading-[15px] text-black">
               Verify your account to upgrade to a Tier 2. Unlock splitting and get a dedicated
               account number
-            </p>
+            </DialogDescription>
           </div>
           <ProgressRing percent={percent} />
         </div>
-        <ul className="flex flex-col gap-3 p-5">
+        <div aria-hidden="true" className="h-px bg-[#eaeaea]" />
+        <ul className="flex flex-col gap-2.5 px-5">
           <Step title="Signup Account" body="Create your Paysplit account" done />
           <Step
             title="Complete KYC"
             body="Verify using a government-issued ID"
             done={kycDone}
             action={
-              <Button asChild size="sm" className="h-8! rounded-md px-3">
-                <Link href="/onboarding/kyc">Start</Link>
-              </Button>
+              <Link href="/onboarding/kyc" className={START}>
+                Start
+              </Link>
             }
           />
           <Step
@@ -116,22 +137,22 @@ function ProgressCard({
             body="Add salary source and set your first rule."
             done={setupDone}
             action={
-              <Button
-                type="button"
-                size="sm"
-                disabled={!available}
-                onClick={openSetup}
-                className="h-8! rounded-md px-3"
-              >
-                Start
-              </Button>
+              <DialogClose asChild>
+                <button type="button" disabled={!available} onClick={openSetup} className={START}>
+                  Start
+                </button>
+              </DialogClose>
             }
           />
         </ul>
       </div>
-    </PopoverContent>
+    </DialogContent>
   );
 }
+
+/** Figma "Start": 29 px tall, padding 6 × 10, radius 8, Primary 500, 14 px medium white. */
+const START =
+  "inline-flex h-[29px] shrink-0 cursor-pointer items-center rounded-[8px] bg-brand px-2.5 text-sm leading-[17px] font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 
 function Step({
   title,
@@ -145,14 +166,14 @@ function Step({
   action?: React.ReactNode;
 }) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-[20px] border border-card-border-soft px-4 py-3">
-      <div>
-        <p className="text-lg leading-7 text-text">{title}</p>
-        <p className="text-sm leading-5 text-text-card-body">{body}</p>
+    <li className="flex items-center justify-between gap-2 rounded-[20px] border border-card-border-soft bg-white p-4">
+      <div className="flex flex-col gap-1.5">
+        <p className="text-lg leading-5 font-medium tracking-[0.3px] text-[#121212]">{title}</p>
+        <p className="text-sm leading-6 text-text-card-body">{body}</p>
       </div>
       {done ? (
-        <span className="flex items-center gap-2 rounded-full bg-chip-bg px-3 py-1.5 text-sm text-chip-text">
-          <TickCircle size={18} variant="Bold" aria-hidden="true" className="text-amount-credit" />
+        <span className="flex items-center gap-2.5 rounded-full bg-chip-bg px-3 py-1 text-xs leading-6 tracking-[0.3px] text-chip-text">
+          <TickCircle size={20} variant="Bold" aria-hidden="true" className="text-amount-credit" />
           Done
         </span>
       ) : (
@@ -162,9 +183,9 @@ function Step({
   );
 }
 
-/** Figma 34% ring: Primary 500 arc on a #EAF6FF track, number in the middle. */
+/** Figma pie: 118 px, #EDF8FF track, Primary 500 slice, the percent in the middle. */
 function ProgressRing({ percent }: { percent: number }) {
-  const r = 46;
+  const r = 39;
   const c = 2 * Math.PI * r;
   return (
     <div
@@ -173,18 +194,21 @@ function ProgressRing({ percent }: { percent: number }) {
       className="relative flex size-[118px] shrink-0 items-center justify-center"
     >
       <svg viewBox="0 0 118 118" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="59" cy="59" r={r} fill="none" stroke="var(--color-kyc-tint)" strokeWidth="22" />
+        <circle cx="59" cy="59" r={r} fill="none" stroke="#edf8ff" strokeWidth="40" />
         <circle
           cx="59"
           cy="59"
           r={r}
           fill="none"
           stroke="var(--color-brand)"
-          strokeWidth="22"
+          strokeWidth="40"
           strokeDasharray={`${(percent / 100) * c} ${c}`}
         />
+        <circle cx="59" cy="59" r="37" fill="white" />
       </svg>
-      <span className="relative text-lg text-black tabular-nums">{percent}%</span>
+      <span className="relative text-[17.5px] leading-[1.2] font-medium text-black tabular-nums">
+        {percent}%
+      </span>
     </div>
   );
 }

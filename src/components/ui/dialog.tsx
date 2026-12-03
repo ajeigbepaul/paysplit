@@ -32,7 +32,21 @@ export interface DialogContentProps extends React.ComponentProps<typeof DialogPr
   size?: "sm" | "md" | "lg";
   /** Extra classes for the backdrop, e.g. the auth modals' darker glass overlay. */
   overlayClassName?: string;
+  /**
+   * `center` (default), or `top-right`: pinned to the viewport's top-right corner from
+   * `sm` up, as the Figma dashboard and transaction modals are drawn.
+   */
+  placement?: "center" | "top-right";
+  /** Gap from the top and right edges for `top-right`, in px (Figma: 0, 28 or 38). */
+  inset?: number;
 }
+
+/** Shared by Dialog and AlertDialog: the Figma corner placement from `sm` up. */
+export const topRightPlacement = cn(
+  "sm:top-[var(--dialog-inset)] sm:right-[var(--dialog-inset)] sm:bottom-auto sm:left-auto sm:translate-x-0 sm:translate-y-0",
+  "sm:max-h-[calc(100dvh-2*var(--dialog-inset))]",
+  "sm:data-[state=closed]:zoom-out-100 sm:data-[state=closed]:slide-out-to-right-4 sm:data-[state=open]:zoom-in-100 sm:data-[state=open]:slide-in-from-right-4",
+);
 
 const sizes = { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl" } as const;
 
@@ -46,6 +60,9 @@ export function DialogContent({
   hideClose = false,
   size = "md",
   overlayClassName,
+  placement = "center",
+  inset = 0,
+  style,
   ...props
 }: DialogContentProps) {
   return (
@@ -62,8 +79,14 @@ export function DialogContent({
           "sm:data-[state=open]:fade-in-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95",
           "sm:data-[state=closed]:fade-out-0 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95",
           sizes[size],
+          placement === "top-right" && topRightPlacement,
           className,
         )}
+        style={
+          placement === "top-right"
+            ? ({ ...style, "--dialog-inset": `${inset}px` } as React.CSSProperties)
+            : style
+        }
         {...props}
       >
         {children}

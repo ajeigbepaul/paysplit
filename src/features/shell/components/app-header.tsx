@@ -4,18 +4,14 @@ import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowDown2, LogoutCurve, Notification, SearchNormal1 } from "iconsax-reactjs";
+import { Notification, SearchNormal1 } from "iconsax-reactjs";
 
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Avatar } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { SignOutControl } from "@/features/auth/components/sign-out-control";
 import { cn } from "@/lib/utils/cn";
+
+import { AccountDialog } from "./account-dialog";
 
 /**
  * Primary navigation (Figma "Navigation", 63 high). Labels follow FIGMA-GAPS I-01
@@ -34,13 +30,17 @@ const iconButton =
 
 export function AppHeader({
   firstName,
+  fullName,
   avatarUrl,
 }: {
   firstName: string;
+  /** For the account modal; falls back to the first name. */
+  fullName?: string;
   avatarUrl?: string | null;
 }) {
   const pathname = usePathname();
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-card-border-soft bg-surface-raised">
@@ -92,33 +92,32 @@ export function AppHeader({
           >
             <SearchNormal1 size={20} aria-hidden="true" />
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-card-border-soft bg-surface-raised px-3 text-sm text-text transition-colors hover:bg-ink-50"
-              aria-label={`Account menu for ${firstName}`}
-            >
-              <Avatar
-                name={firstName}
-                src={avatarUrl}
-                size="sm"
-                decorative
-                className="size-[23px] text-[10px]"
-              />
-              <span className="hidden sm:inline">{firstName}</span>
-              <ArrowDown2 size={14} aria-hidden="true" className="sm:hidden" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                destructive
-                icon={<LogoutCurve size={18} aria-hidden="true" />}
-                onSelect={() => setSignOutOpen(true)}
-              >
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Figma: the profile button opens the account modal (top-right). */}
+          <button
+            type="button"
+            onClick={() => setAccountOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={`Account details for ${firstName}`}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[12px] border border-card-border-soft bg-surface-raised px-3 text-sm text-text transition-colors hover:bg-ink-50"
+          >
+            <Avatar
+              name={firstName}
+              src={avatarUrl}
+              size="sm"
+              decorative
+              className="size-[23px] text-[10px]"
+            />
+            <span className="hidden sm:inline">{firstName}</span>
+          </button>
         </div>
       </div>
+      <AccountDialog
+        open={accountOpen}
+        onOpenChange={setAccountOpen}
+        fullName={fullName ?? firstName}
+        avatarUrl={avatarUrl}
+        onSignOut={() => setSignOutOpen(true)}
+      />
       <SignOutControl open={signOutOpen} onOpenChange={setSignOutOpen} trigger={null} />
     </header>
   );
