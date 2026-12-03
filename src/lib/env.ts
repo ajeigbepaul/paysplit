@@ -11,10 +11,6 @@ const EnvSchema = z.object({
     .default("https://paysplit-be-dev-14573850302.europe-west1.run.app/api/v1")
     .transform((url) => url.replace(/\/+$/, "")),
   SESSION_COOKIE_NAME: z.string().min(1).default("ps_session"),
-  ENABLE_SIMULATE_CREDIT: z
-    .enum(["true", "false"])
-    .default("false")
-    .transform((v) => v === "true"),
   /** "Contact support" on Profile & Settings: a `mailto:` or https URL. Hidden when unset. */
   SUPPORT_URL: z.preprocess(
     (value) => (value === "" ? undefined : value),

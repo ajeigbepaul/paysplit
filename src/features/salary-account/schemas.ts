@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  koboSchema,
-  nullableKobo,
-  optionalText,
-  positiveKoboInput,
-} from "@/lib/api/schema-helpers";
+import { nullableKobo, optionalText } from "@/lib/api/schema-helpers";
 
 /**
  * Salary account (api-analysis §4.11). Status is documented
@@ -34,19 +29,6 @@ export const salaryAccountSchema = z.looseObject({
 });
 
 export type SalaryAccount = z.infer<typeof salaryAccountSchema>;
-
-/** `POST /salary-account/simulate-credit` (dev/QA only, A25). */
-export const simulateCreditRequestSchema = z.object({
-  amount: positiveKoboInput,
-  senderName: z.string().trim().max(100).optional(),
-  narration: z.string().trim().max(100).optional(),
-});
-
-export type SimulateCreditRequest = z.infer<typeof simulateCreditRequestSchema>;
-
-export const simulateCreditResponseSchema = z
-  .looseObject({ amount: koboSchema.optional(), splitRunId: optionalText })
-  .or(z.undefined());
 
 /** `POST /salary-account/identity` takes the KYC `NigeriaIdentityDto`. */
 export { nigeriaIdentityRequestSchema as salaryAccountIdentityRequestSchema } from "@/features/kyc/schemas";

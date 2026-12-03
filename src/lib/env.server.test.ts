@@ -10,13 +10,9 @@ describe("server env", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("falls back to the sandbox API and safe defaults", async () => {
-    const env = await loadEnv({
-      PAYSPLIT_API_BASE_URL: undefined,
-      ENABLE_SIMULATE_CREDIT: undefined,
-    });
+    const env = await loadEnv({ PAYSPLIT_API_BASE_URL: undefined });
     expect(env.PAYSPLIT_API_BASE_URL).toMatch(/^https:\/\/.+\/api\/v1$/);
     expect(env.SESSION_COOKIE_NAME).toBe("ps_session");
-    expect(env.ENABLE_SIMULATE_CREDIT).toBe(false);
   });
 
   it("strips trailing slashes from the API base URL", async () => {

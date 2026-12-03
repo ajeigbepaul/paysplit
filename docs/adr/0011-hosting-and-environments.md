@@ -15,11 +15,10 @@ The brief requires a live URL on a free host, pointed at the provided API, with 
   - Node 24 LTS.
 - **Environment variables (server-only, validated with Zod in `lib/env.ts`):**
 
-  | Variable                 | Purpose                                                                                         |
-  | ------------------------ | ----------------------------------------------------------------------------------------------- |
-  | `PAYSPLIT_API_BASE_URL`  | Upstream base URL                                                                               |
-  | `SESSION_COOKIE_NAME`    | Default `ps_session`                                                                            |
-  | `ENABLE_SIMULATE_CREDIT` | `true` on preview/demo only. Shows the "Simulate salary" dev control, which the API also gates. |
+  | Variable                | Purpose              |
+  | ----------------------- | -------------------- |
+  | `PAYSPLIT_API_BASE_URL` | Upstream base URL    |
+  | `SESSION_COOKIE_NAME`   | Default `ps_session` |
   - No `NEXT_PUBLIC_*` variable contains anything sensitive. `.env.example` is committed and `.env*` is gitignored.
 
 - **Security headers** in `next.config`:

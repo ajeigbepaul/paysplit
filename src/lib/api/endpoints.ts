@@ -31,7 +31,6 @@ export const endpoints = {
   salaryAccount: {
     get: () => "/salary-account",
     identity: () => "/salary-account/identity",
-    simulateCredit: () => "/salary-account/simulate-credit",
   },
   notifications: {
     list: () => "/notifications",

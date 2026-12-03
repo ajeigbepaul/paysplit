@@ -90,7 +90,7 @@ Next.js **16.4.6** (App Router, Cache Components, `proxy.ts`, Turbopack) · Reac
 - `feat(dashboard): stat cards with expected-vs-confirmed labelling` (I-07)
 - `feat(dashboard): cash-flow chart (monthly/daily buckets) and partition donut with data tables` (A20)
 - `feat(dashboard): recent activity, wallets list, empty and onboarding states`
-- `feat(dev): sandbox-only simulate salary credit` (A25)
+- ~~`feat(dev): sandbox-only simulate salary credit`~~ (A25): dropped 2026-12-03; not in Figma or the brief
 
 **End of Day 1:** phases 0–5 on a Vercel preview.
 
@@ -161,7 +161,7 @@ Next.js **16.4.6** (App Router, Cache Components, `proxy.ts`, Turbopack) · Reac
 - CI green: lint, typecheck, Vitest (unit, component, server), Playwright and axe.
 - Production build: no blocking-route warnings; nav-to-nav navigations are instant (Navigation Inspector, `instant()` helper).
 - Live smoke test on the Vercel URL:
-  - Signup → KYC → setup wizard → simulate salary → auto-split.
+  - Signup → KYC → setup wizard → dashboard.
   - Run Now → transactions → receipt and CSV → settings → logout.
   - At 375 / 768 / 1440 widths, and keyboard only.
 - Security: no JWT in `document.cookie`, storage or JS bundles. `/api/bff/admin/*` returns 404. A cross-origin POST to the login Server Action is rejected (ADR-0014).

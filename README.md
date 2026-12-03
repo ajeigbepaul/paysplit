@@ -52,12 +52,11 @@ Open http://localhost:3000. The defaults point at the provided sandbox API, so t
 
 All variables are **server-only**. The API token never reaches the browser ([ADR-0003](docs/adr/0003-bff-session-httponly-cookie.md)).
 
-| Variable                 | Default          | Purpose                                                                         |
-| ------------------------ | ---------------- | ------------------------------------------------------------------------------- |
-| `PAYSPLIT_API_BASE_URL`  | provided sandbox | Upstream PaySplit API                                                           |
-| `SESSION_COOKIE_NAME`    | `ps_session`     | httpOnly cookie that holds the session                                          |
-| `ENABLE_SIMULATE_CREDIT` | `false`          | Shows the sandbox-only "Simulate salary" control                                |
-| `SUPPORT_URL`            | _(empty)_        | "Contact support" link on Settings (`mailto:` or `https://`); hidden when empty |
+| Variable                | Default          | Purpose                                                                         |
+| ----------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `PAYSPLIT_API_BASE_URL` | provided sandbox | Upstream PaySplit API                                                           |
+| `SESSION_COOKIE_NAME`   | `ps_session`     | httpOnly cookie that holds the session                                          |
+| `SUPPORT_URL`           | _(empty)_        | "Contact support" link on Settings (`mailto:` or `https://`); hidden when empty |
 
 ### Scripts
 
