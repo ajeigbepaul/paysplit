@@ -6,12 +6,38 @@ import { z } from "zod";
  * undocumented (A6): everything is optional until recorded from the sandbox.
  */
 
-export const setupChecklistSchema = z.looseObject({
-  income: z.boolean().optional(),
-  wallet: z.boolean().optional(),
-  beneficiary: z.boolean().optional(),
-  splitRule: z.boolean().optional(),
-});
+/**
+ * The live API names the checklist keys `salaryDateSet`, `hasWallet`, `hasBeneficiary`,
+ * `hasSplitRule` and `completed` (recorded 2026-12-02); the older `income`/`wallet`/…
+ * names are still accepted. Normalised to the four step names below plus `completed`.
+ */
+export const setupChecklistSchema = z
+  .looseObject({
+    income: z.boolean().optional(),
+    wallet: z.boolean().optional(),
+    beneficiary: z.boolean().optional(),
+    splitRule: z.boolean().optional(),
+    salaryDateSet: z.boolean().optional(),
+    hasWallet: z.boolean().optional(),
+    hasBeneficiary: z.boolean().optional(),
+    hasSplitRule: z.boolean().optional(),
+    completed: z.boolean().optional(),
+  })
+  .transform((raw) => {
+    const income = raw.income ?? raw.salaryDateSet ?? false;
+    const wallet = raw.wallet ?? raw.hasWallet ?? false;
+    const beneficiary = raw.beneficiary ?? raw.hasBeneficiary ?? false;
+    const splitRule = raw.splitRule ?? raw.hasSplitRule ?? false;
+    return {
+      income,
+      wallet,
+      beneficiary,
+      splitRule,
+      completed: raw.completed ?? (income && wallet && beneficiary && splitRule),
+    };
+  });
+
+export type SetupChecklist = z.output<typeof setupChecklistSchema>;
 
 export const onboardingSchema = z.looseObject({
   kycStatus: z.string().optional(),
@@ -46,7 +72,7 @@ export type SetupStep = (typeof SETUP_STEPS)[number];
 
 /** The first incomplete setup step, or `null` when everything is done. */
 export function nextSetupStep(
-  checklist: z.infer<typeof setupChecklistSchema> | undefined,
+  checklist: Partial<Record<SetupStep, boolean>> | undefined,
 ): SetupStep | null {
   if (!checklist) return SETUP_STEPS[0];
   return SETUP_STEPS.find((step) => checklist[step] !== true) ?? null;

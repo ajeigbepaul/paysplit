@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { countryRegion } from "@/features/kyc/schemas";
 import { mapKycStatus, mapKycStep } from "@/features/kyc/status";
-import { nextSetupStep } from "@/features/onboarding/schemas";
+import { nextSetupStep, setupChecklistSchema } from "@/features/onboarding/schemas";
+import { incomeResponseSchema } from "@/features/setup/schemas";
 import { isNotificationRead } from "@/features/notifications/schemas";
 import {
   mapSalaryAccountAction,
@@ -115,6 +116,35 @@ describe("small domain helpers", () => {
     expect(
       nextSetupStep({ income: true, wallet: true, beneficiary: true, splitRule: true }),
     ).toBeNull();
+  });
+
+  it("reads the live setup checklist keys (recorded 2026-12-02)", () => {
+    const live = {
+      salaryDateSet: true,
+      hasWallet: false,
+      hasBeneficiary: false,
+      hasSplitRule: false,
+      completed: false,
+    };
+    const checklist = setupChecklistSchema.parse(live);
+    expect(checklist).toEqual({
+      income: true,
+      wallet: false,
+      beneficiary: false,
+      splitRule: false,
+      completed: false,
+    });
+    expect(nextSetupStep(checklist)).toBe("wallet");
+    expect(setupChecklistSchema.parse({}).completed).toBe(false);
+  });
+
+  it("unwraps GET /setup/income ({ income: null } until set)", () => {
+    expect(incomeResponseSchema.parse({ income: null })).toBeNull();
+    expect(
+      incomeResponseSchema.parse({
+        income: { employerName: "Talent Nation", monthlyAmount: 85_000_000, paydayDay: 28 },
+      }),
+    ).toMatchObject({ paydayDay: 28 });
   });
 
   it("wallets can only be deleted when empty (A24)", () => {

@@ -37,8 +37,14 @@ export const incomeSchema = z.looseObject({
 
 export type Income = z.infer<typeof incomeSchema>;
 
-/** `GET /setup/income`: `null` until set. */
-export const incomeResponseSchema = incomeSchema.nullable();
+/**
+ * `GET /setup/income`: `{ income: null }` until set (recorded 2026-12-02). A bare
+ * income object or `null` is accepted too.
+ */
+export const incomeResponseSchema = z.preprocess(
+  (raw) => (raw && typeof raw === "object" && "income" in raw ? raw.income : raw),
+  incomeSchema.nullable(),
+);
 
 /** `PUT /setup/income` → `{ income, onboarding }`. */
 export const upsertIncomeResponseSchema = z.looseObject({

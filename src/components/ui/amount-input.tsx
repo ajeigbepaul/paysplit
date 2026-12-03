@@ -1,5 +1,7 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
+
 import { cn } from "@/lib/utils/cn";
 
 import { Input, type InputProps } from "./input";
@@ -18,6 +20,39 @@ export function sanitizeDecimalInput(raw: string, { allowComma = true } = {}): s
   return cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, "");
 }
 
+/**
+ * Formats a typed naira amount as the user types: `500000` → `500,000`,
+ * `1234.5` → `1,234.5`. Keeps at most two decimal places and an in-progress
+ * trailing `.`. With `symbol`, a non-empty value starts with `₦` (Figma
+ * "₦850,000"). The result still goes through `parseNairaToKobo` (ADR-0004).
+ */
+export function formatNairaInput(raw: string, { symbol = false } = {}): string {
+  const cleaned = sanitizeDecimalInput(raw, { allowComma: false });
+  if (!cleaned) return "";
+  const dot = cleaned.indexOf(".");
+  const whole = (dot === -1 ? cleaned : cleaned.slice(0, dot)).replace(/^0+(?=\d)/, "");
+  const fraction = dot === -1 ? null : cleaned.slice(dot + 1, dot + 3);
+  const grouped = (whole || (fraction !== null ? "0" : "")).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const text = fraction === null ? grouped : `${grouped}.${fraction}`;
+  return symbol ? `₦${text}` : text;
+}
+
+/** How many digits (and the decimal point) come before `caret` in `text`. */
+function significantBefore(text: string, caret: number) {
+  return text.slice(0, caret).replace(/[^\d.]/g, "").length;
+}
+
+/** The caret position in `text` after `count` digits/decimal points. */
+function caretAfter(text: string, count: number) {
+  if (count === 0) return text.search(/[\d.]/) === -1 ? text.length : text.search(/[\d.]/);
+  let seen = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (/[\d.]/.test(text[i] ?? "")) seen++;
+    if (seen === count) return i + 1;
+  }
+  return text.length;
+}
+
 interface DecimalInputProps extends Omit<InputProps, "type" | "onChange" | "value"> {
   value?: string;
   /** Called with the sanitised string. */
@@ -25,39 +60,65 @@ interface DecimalInputProps extends Omit<InputProps, "type" | "onChange" | "valu
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
 }
 
-export type AmountInputProps = DecimalInputProps;
+export interface AmountInputProps extends DecimalInputProps {
+  /**
+   * `adornment` (default): a decorative `₦` before the field.
+   * `inline`: the `₦` is part of the value, as in Figma's setup forms ("₦850,000").
+   */
+  symbol?: "adornment" | "inline";
+}
 
 /**
- * Naira amount (Figma "Monthly salary", "Target amount"). `₦` prefix,
- * decimal keypad on mobile, tabular figures. Include the currency in the
- * label (e.g. "Amount (₦)") — the prefix is decorative.
+ * Naira amount (Figma "Monthly salary", "Target amount"), grouped with commas as
+ * the user types (`500000` → `500,000`) with the caret kept in place. Decimal
+ * keypad on mobile, tabular figures. With the adornment, include the currency in
+ * the label (e.g. "Amount (₦)").
  */
 export function AmountInput({
   value,
   onValueChange,
   onChange,
+  symbol = "adornment",
   className,
   inputClassName,
   ...props
 }: AmountInputProps) {
+  const ref = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
+
+  // Put the caret back after the same digit once commas have been added or removed.
+  useLayoutEffect(() => {
+    const input = ref.current;
+    if (input && caret.current !== null && document.activeElement === input) {
+      const position = caretAfter(input.value, caret.current);
+      input.setSelectionRange(position, position);
+    }
+    caret.current = null;
+  }, [value]);
+
+  const inline = symbol === "inline";
   return (
     <Input
       {...props}
+      ref={ref}
       type="text"
       inputMode="decimal"
       autoComplete="off"
       value={value}
       onChange={(e) => {
-        const next = sanitizeDecimalInput(e.target.value);
-        onValueChange?.(next);
+        const raw = e.target.value;
+        caret.current = significantBefore(raw, e.target.selectionStart ?? raw.length);
+        onValueChange?.(formatNairaInput(raw, { symbol: inline }));
         onChange?.(e);
       }}
-      className={className}
+      className={cn(inline && "tabular-nums", className)}
       inputClassName={cn("tabular-nums", inputClassName)}
       startAdornment={
-        <span aria-hidden="true" className="font-medium text-text">
-          ₦
-        </span>
+        inline ? undefined : (
+          <span aria-hidden="true" className="font-medium text-text">
+            ₦
+          </span>
+        )
       }
     />
   );
