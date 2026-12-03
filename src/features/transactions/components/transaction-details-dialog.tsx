@@ -144,7 +144,7 @@ export function TransactionDetailsDialog({
         placement="top-right"
         inset={0}
         overlayClassName="bg-overlay-landing backdrop-blur-md"
-        className="gap-0 overflow-hidden bg-white p-0 shadow-[0_20px_24px_-4px_rgb(16_24_40/0.1),0_8px_8px_-4px_rgb(16_24_40/0.04)] sm:max-w-[480px] sm:rounded-none"
+        className="gap-0 overflow-hidden bg-white p-0 font-dm shadow-[0_20px_24px_-4px_rgb(16_24_40/0.1),0_8px_8px_-4px_rgb(16_24_40/0.04)] sm:max-w-[480px] sm:rounded-none"
       >
         <div className="flex items-center justify-between px-6 pt-6 pb-5">
           <DialogTitle className="text-lg leading-7 font-medium text-[#101828]">

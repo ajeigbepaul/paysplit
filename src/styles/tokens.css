@@ -216,14 +216,14 @@
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 700;
-  /* Landing headline: Figma 70/61 in Arimo (→ Inter, I-10); 0.9 keeps Inter's taller caps apart. */
+  /* Landing headline: Figma Arimo 70/61 (use with font-arimo, I-10). */
   --text-hero: 4.375rem; /* 70 */
-  --text-hero--line-height: 0.9;
-  --text-hero--letter-spacing: -0.02em;
+  --text-hero--line-height: 61px; /* Figma Arimo 70/61 */
+  --text-hero--letter-spacing: 0;
   --text-hero--font-weight: 400;
   --text-hero-sm: 2.75rem; /* 44: same headline below lg */
   --text-hero-sm--line-height: 1;
-  --text-hero-sm--letter-spacing: -0.02em;
+  --text-hero-sm--letter-spacing: 0;
   --text-hero-sm--font-weight: 400;
 
   /*
@@ -264,4 +264,12 @@
 @theme inline {
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Figma's secondary families, each used only where Figma uses it (FIGMA-GAPS I-10). */
+  --font-dm: var(--ff-dm-sans), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-manrope: var(--ff-manrope), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-arimo: var(--ff-arimo), Arial, ui-sans-serif, sans-serif;
+  --font-jakarta: var(--ff-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-public: var(--ff-public-sans), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-poppins: var(--ff-poppins), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-switzer: var(--ff-switzer), var(--font-inter), ui-sans-serif, sans-serif;
 }

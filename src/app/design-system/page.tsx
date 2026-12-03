@@ -265,7 +265,7 @@ export default function DesignSystemPage() {
       <Section
         id="typography"
         title="Typography"
-        description="Inter only (stray Arimo, Switzer and DM Sans layers normalised, FIGMA-GAPS I-10). Amounts use tabular figures."
+        description="Inter by default; Arimo, DM Sans, Manrope, Plus Jakarta Sans, Switzer, Public Sans and Poppins only where Figma uses them (FIGMA-GAPS I-10). Amounts use tabular figures."
       >
         <ul className="flex flex-col divide-y divide-border">
           {typeScale.map(([token, spec, sample, classes]) => (

@@ -30,7 +30,7 @@ export function DashboardHero({
       <NotificationStack notifications={notifications} />
       <div className="relative z-10 flex h-full flex-col justify-end gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[30px] leading-[36px] font-normal text-white sm:text-[38px] sm:leading-[44px]">
+          <h1 className="font-arimo text-[30px] leading-[36px] font-normal text-white sm:text-[38px] sm:leading-[44px]">
             {greeting(now)}, {firstName}!
           </h1>
           <p className="text-md leading-[19px] text-white/70">

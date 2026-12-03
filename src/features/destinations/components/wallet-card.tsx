@@ -141,13 +141,13 @@ export function WalletCard({ wallet }: { wallet: Wallet }) {
       <div className="flex flex-col gap-5">
         <div aria-hidden="true" className="border-t border-dashed border-[#e7e7f4]" />
         <div className="flex items-center justify-between gap-6">
-          <p className="flex gap-2 text-sm leading-[1.5] text-[#727272]">
+          <p className="flex gap-2 font-switzer text-sm leading-[1.5] text-[#727272]">
             <span>Created:</span>
             <span>{created ?? "—"}</span>
           </p>
           <Link
             href={href}
-            className="flex items-center gap-1 rounded-[56px] px-3 py-2 text-xs leading-[1.4] font-medium text-[#121212] after:absolute after:inset-0 after:rounded-[20px] hover:bg-white/60"
+            className="flex items-center gap-1 rounded-[56px] px-3 py-2 font-switzer text-xs leading-[1.4] font-medium text-[#121212] after:absolute after:inset-0 after:rounded-[20px] hover:bg-white/60"
           >
             View wallet
             <ArrowRight size={16} aria-hidden="true" />

@@ -74,6 +74,7 @@ export function IdentityStep({ view, countries }: { view: KycView; countries: Co
         <div className="flex flex-1 flex-col gap-6">
           <RadioCardGroup
             aria-label="Verification region"
+            className="font-dm"
             value={region}
             onValueChange={(value) => setRegion(value as CountryRegion)}
             options={[

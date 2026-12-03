@@ -59,7 +59,7 @@ export function StatusBadge({ status: raw }: { status: string | null | undefined
   return (
     <span
       className={cn(
-        "inline-flex rounded-[20px] px-1.5 py-1 text-xs leading-[1.4] font-medium whitespace-nowrap",
+        "inline-flex rounded-[20px] px-1.5 py-1 font-switzer text-xs leading-[1.4] font-medium whitespace-nowrap",
         BADGE_TONES[config.tone],
       )}
     >

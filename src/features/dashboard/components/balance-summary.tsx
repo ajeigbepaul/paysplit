@@ -44,7 +44,7 @@ export function BalanceSummary({
     <div className="flex flex-col gap-3">
       <h2 className="text-md leading-[19px] text-text">Salary Account Balance</h2>
       <div className="flex items-center gap-4">
-        <p className="text-[40px] leading-[46px] font-bold text-text tabular-nums sm:text-[50px] sm:leading-[57px]">
+        <p className="font-arimo text-[40px] leading-[46px] font-bold text-text tabular-nums sm:text-[50px] sm:leading-[57px]">
           {hidden ? "₦•••••••" : balance}
         </p>
         <button

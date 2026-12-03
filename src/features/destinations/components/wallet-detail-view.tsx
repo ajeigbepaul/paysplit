@@ -222,7 +222,7 @@ export function WalletDetailView({ id, categories }: { id: string; categories: C
             >
               <ArrowLeft size={24} aria-hidden="true" />
             </Link>
-            <h1 className="flex items-center gap-3 text-xl leading-[1.2] font-medium text-black">
+            <h1 className="flex items-center gap-3 font-dm text-xl leading-[1.2] font-medium text-black">
               {isPending ? <Skeleton className="h-6 w-40" /> : name}
             </h1>
           </div>

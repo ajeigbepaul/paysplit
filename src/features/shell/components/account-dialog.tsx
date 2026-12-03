@@ -65,7 +65,7 @@ export function AccountDialog({
         placement="top-right"
         inset={28}
         overlayClassName="bg-overlay-landing backdrop-blur-md"
-        className="gap-0 bg-white p-0 shadow-[0_20px_24px_-4px_rgb(16_24_40/0.1),0_8px_8px_-4px_rgb(16_24_40/0.04)] sm:max-w-[400px] sm:rounded-[20px]"
+        className="gap-0 bg-white p-0 font-dm shadow-[0_20px_24px_-4px_rgb(16_24_40/0.1),0_8px_8px_-4px_rgb(16_24_40/0.04)] sm:max-w-[400px] sm:rounded-[20px]"
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-5">
           <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export function AccountDialog({
                   <div key={item.accountNumber} className="flex flex-col gap-3">
                     <div className="flex items-start justify-between">
                       <div>
-                        <dt className="text-sm leading-[1.45] text-text-tertiary">
+                        <dt className="font-manrope text-sm leading-[1.45] text-text-tertiary">
                           Account Number:
                         </dt>
                         <dd
@@ -132,14 +132,18 @@ export function AccountDialog({
                     </div>
                     {i === 0 && (
                       <div>
-                        <dt className="text-sm leading-[1.45] text-text-tertiary">Account Name:</dt>
+                        <dt className="font-manrope text-sm leading-[1.45] text-text-tertiary">
+                          Account Name:
+                        </dt>
                         <dd className="text-md leading-[1.45] font-medium text-black">
                           {account?.accountName ?? fullName}
                         </dd>
                       </div>
                     )}
                     <div>
-                      <dt className="text-sm leading-[1.45] text-text-tertiary">Bank Name:</dt>
+                      <dt className="font-manrope text-sm leading-[1.45] text-text-tertiary">
+                        Bank Name:
+                      </dt>
                       <dd className="text-md leading-[1.45] font-medium text-black">
                         {item.bankName ?? "—"}
                       </dd>
@@ -151,7 +155,7 @@ export function AccountDialog({
           )}
         </div>
 
-        <div className="flex gap-3 border-t border-[#e4e7ec] px-6 pt-6 pb-6">
+        <div className="flex gap-3 border-t border-[#e4e7ec] px-6 pt-6 pb-6 font-sans">
           <Button
             type="button"
             variant="outline"

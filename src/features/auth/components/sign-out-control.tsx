@@ -57,7 +57,7 @@ export function SignOutControl({
           <AlertDialogTitle className="text-lg leading-7 font-medium text-[#101828]">
             Sign out of Paysplit?
           </AlertDialogTitle>
-          <AlertDialogDescription className="mt-0 text-sm leading-5 text-[#475467]">
+          <AlertDialogDescription className="mt-0 font-dm text-sm leading-5 text-[#475467]">
             If you sign out You&apos;ll need to sign in again to access your account.
           </AlertDialogDescription>
         </div>

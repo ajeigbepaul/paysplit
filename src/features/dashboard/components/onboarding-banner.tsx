@@ -52,10 +52,10 @@ export function OnboardingBanner({ onboarding }: { onboarding: Onboarding | unde
               className="h-12 w-[38px] shrink-0"
             />
             <div className="flex flex-col justify-center">
-              <h2 className="w-fit text-onboarding-gradient text-md leading-6 font-semibold">
+              <h2 className="w-fit text-onboarding-gradient font-dm text-md leading-6 font-semibold">
                 Complete Onboarding
               </h2>
-              <p className="text-sm leading-6 text-onboarding-text">{message}</p>
+              <p className="font-jakarta text-sm leading-6 text-onboarding-text">{message}</p>
             </div>
           </div>
           <Dialog>
@@ -206,7 +206,7 @@ function ProgressRing({ percent }: { percent: number }) {
         />
         <circle cx="59" cy="59" r="37" fill="white" />
       </svg>
-      <span className="relative text-[17.5px] leading-[1.2] font-medium text-black tabular-nums">
+      <span className="relative font-jakarta text-[17.5px] leading-[1.2] font-medium text-black tabular-nums">
         {percent}%
       </span>
     </div>

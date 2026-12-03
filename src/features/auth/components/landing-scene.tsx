@@ -54,9 +54,9 @@ export function LandingScene({ children }: { children?: React.ReactNode }) {
 
         {/* Figma "Frame 2147224277": x 56, y 170, gap 33. Hero height follows the Figma 801/1440. */}
         <div className="relative px-5 pt-10 pb-16 sm:px-8 lg:min-h-[55.6cqw] lg:px-14 lg:pt-[170px] lg:pb-24">
-          {/* Figma box is 493 wide in Arimo; Inter runs ~10% wider, so 560 keeps the same 4 lines. */}
-          <div className="flex max-w-[560px] flex-col gap-8">
-            <h1 className="text-hero-sm text-white lg:text-hero">
+          {/* Figma: Arimo 70/61 in a 493 px box. */}
+          <div className="flex max-w-[493px] flex-col gap-8">
+            <h1 className="font-arimo text-hero-sm text-white lg:text-hero">
               We automate salary partitions that ignite financial clarity.
             </h1>
             <StoreBadges />
@@ -148,7 +148,7 @@ function StoreBadge({
   return (
     <div className="flex h-[58px] items-center gap-1.5 rounded-badge bg-landing-ink px-5 py-2.5">
       {icon}
-      <div className="flex w-[100px] flex-col">
+      <div className="flex w-[100px] flex-col font-poppins">
         <span className="text-[11px] leading-[1.3] text-landing-muted">{eyebrow}</span>
         <span className="text-md font-medium">{store}</span>
       </div>

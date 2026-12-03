@@ -23,9 +23,11 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
-      {/* Figma "Overview": title 24/32 (Arimo → Inter, I-10), 8 px to the breadcrumbs. */}
+      {/* Figma "Overview": title Arimo 24/32, 8 px to the breadcrumbs; "/" is Public Sans. */}
       <div className="flex min-w-0 flex-col gap-2">
-        <h1 className="text-2xl leading-8 font-normal tracking-[0.005em] text-black">{title}</h1>
+        <h1 className="font-arimo text-2xl leading-8 font-normal tracking-[0.005em] text-black">
+          {title}
+        </h1>
         {breadcrumbs?.length ? (
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-2 text-sm tracking-[0.005em]">
@@ -50,7 +52,10 @@ export function PageHeader({
                       </span>
                     )}
                     {!last ? (
-                      <span aria-hidden="true" className="font-medium text-breadcrumb-separator">
+                      <span
+                        aria-hidden="true"
+                        className="font-public font-medium text-breadcrumb-separator"
+                      >
                         /
                       </span>
                     ) : null}

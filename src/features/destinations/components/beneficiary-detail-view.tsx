@@ -81,7 +81,7 @@ export function BeneficiaryDetailView({ id }: { id: string }) {
             >
               <ArrowLeft size={24} aria-hidden="true" />
             </Link>
-            <h1 className="flex items-center gap-3 text-xl leading-[1.2] font-medium text-black">
+            <h1 className="flex items-center gap-3 font-dm text-xl leading-[1.2] font-medium text-black">
               {isPending ? <Skeleton className="h-6 w-48" /> : name}
               {beneficiary?.status === "paused" && (
                 <span className="rounded-full bg-neutral-bg px-2 py-0.5 text-xs font-normal text-neutral-text">
@@ -174,8 +174,10 @@ function AccountCard({
     <dl className="flex flex-col gap-5 rounded-[20px] border border-card-border-soft bg-white p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <dt className="text-sm leading-[1.45] text-text-tertiary">Account Number:</dt>
-          <dd className="text-[40px] leading-[1.45] font-medium text-black tabular-nums">
+          <dt className="font-manrope text-sm leading-[1.45] text-text-tertiary">
+            Account Number:
+          </dt>
+          <dd className="font-dm text-[40px] leading-[1.45] font-medium text-black tabular-nums">
             {accountNumber ?? "—"}
           </dd>
         </div>
@@ -205,8 +207,8 @@ function AccountCard({
       </div>
       {rows.map((row) => (
         <div key={row.label}>
-          <dt className="text-sm leading-[1.45] text-text-tertiary">{row.label}</dt>
-          <dd className="text-md leading-[1.45] font-medium text-black">{row.value}</dd>
+          <dt className="font-manrope text-sm leading-[1.45] text-text-tertiary">{row.label}</dt>
+          <dd className="font-dm text-md leading-[1.45] font-medium text-black">{row.value}</dd>
         </div>
       ))}
     </dl>
