@@ -4,12 +4,10 @@ import { useDeferredValue, useEffect, useState } from "react";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowRight2, Filter, SearchNormal1 } from "iconsax-reactjs";
+import { Filter } from "iconsax-reactjs";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Pagination } from "@/components/ui/pagination";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toaster";
@@ -22,17 +20,9 @@ import {
   TRANSACTION_STATUSES,
   transactionPageSchema,
   transactionsQuerySchema,
-  type Transaction,
   type TransactionsQuery,
 } from "../schemas";
-import {
-  categoryLabel,
-  signedAmount,
-  transactionDateTime,
-  transactionKind,
-  transactionName,
-} from "../view";
-import { CategoryChip, DestinationIcon, KIND_TONE, StatusBadge } from "./transaction-parts";
+import { LedgerSearch, LedgerSection, LedgerTabs } from "./ledger";
 import { TransactionDetailsDialog } from "./transaction-details-dialog";
 
 const PAGE_SIZE = 10;
@@ -121,10 +111,6 @@ export function TransactionsView() {
   });
   const rows = data?.items ?? [];
 
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
-  const someSelected = rows.some((r) => selected.has(r.id));
-
   const [exporting, setExporting] = useState(false);
   const exportCsv = async () => {
     setExporting(true);
@@ -167,235 +153,44 @@ export function TransactionsView() {
       />
 
       <div className="mx-3 mb-6 rounded-[32px] border border-card-border-soft bg-white px-2 pt-2 pb-3 sm:mx-5 sm:px-4 sm:pt-4 sm:pb-5">
-        <section
-          aria-labelledby="history-title"
-          className="flex flex-col gap-2.5 rounded-[24px] border border-card-border-soft bg-tab-track p-2"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 px-2 sm:px-4">
-            <h2 id="history-title" className="text-lg leading-[22px] text-text">
-              Transaction &amp; Splits History
-            </h2>
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="flex h-10 w-[146px] items-center gap-3 rounded-[12px] border border-card-border-soft bg-white px-3.5 has-[:focus-visible]:border-brand">
-                <SearchNormal1
-                  size={18}
-                  aria-hidden="true"
-                  className="shrink-0 text-[#464646]/50"
-                />
-                <span className="sr-only">Search transactions by name or reference</span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.currentTarget.value)}
-                  placeholder="Search"
-                  className="w-full min-w-0 bg-transparent text-sm leading-5 text-text outline-none placeholder:text-search-placeholder"
-                />
-              </label>
+        <LedgerSection
+          title="Transaction & Splits History"
+          rows={rows}
+          total={data?.total ?? 0}
+          page={query.page}
+          pageSize={PAGE_SIZE}
+          onPageChange={(page) => setParams({ page }, false)}
+          isPending={isPending}
+          isError={isError}
+          isFetching={isFetching}
+          filtered={Boolean(query.search || filtered || query.type !== "all")}
+          emptyBody="Salary credits, wallet allocations and transfers will show here."
+          onOpen={(id) => setParams({ tx: id }, false)}
+          tools={
+            <>
+              <LedgerSearch
+                value={search}
+                onChange={setSearch}
+                label="Search transactions by name or reference"
+              />
               <FiltersPopover
                 query={query}
                 active={filtered}
                 onApply={(patch) => setParams(patch)}
               />
-              <div
-                role="tablist"
-                aria-label="Transaction type"
-                className="flex h-10 items-center rounded-[12px] border border-card-border-soft bg-[#e4e4e4]/30 p-0.5"
-              >
-                {TABS.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    role="tab"
-                    aria-selected={query.type === t.value}
-                    onClick={() => setParams({ type: t.value })}
-                    className={cn(
-                      "h-9 cursor-pointer rounded-[10px] px-2 text-sm leading-[17px] text-black",
-                      query.type === t.value && "bg-white",
-                    )}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div
-            aria-busy={isFetching}
-            className="overflow-x-auto rounded-[20px] border border-card-border-soft bg-white"
-          >
-            <table className="w-full min-w-[960px] text-left">
-              <caption className="sr-only">Transaction and splits history</caption>
-              <thead>
-                <tr className="h-[46px] border-b border-card-border-soft text-xs leading-[15px] text-text-table-header">
-                  <th scope="col" className="w-[42px] pl-3.5 font-normal">
-                    <Checkbox
-                      aria-label="Select all transactions on this page"
-                      checked={allSelected ? true : someSelected ? "indeterminate" : false}
-                      disabled={rows.length === 0}
-                      onCheckedChange={(on) =>
-                        setSelected(on === true ? new Set(rows.map((r) => r.id)) : new Set())
-                      }
-                      className={CHECKBOX}
-                    />
-                  </th>
-                  <th scope="col" className="w-[253px] pl-7 text-[13px] leading-[19px] font-normal">
-                    Reference
-                  </th>
-                  <th scope="col" className="w-[253px] font-normal">
-                    Destination
-                  </th>
-                  <th scope="col" className="w-[175px] font-normal">
-                    Category
-                  </th>
-                  <th scope="col" className="font-normal">
-                    Date
-                  </th>
-                  <th scope="col" className="font-normal">
-                    Status
-                  </th>
-                  <th scope="col" className="font-normal">
-                    Amount
-                  </th>
-                  <th scope="col" className="w-12">
-                    <span className="sr-only">Open</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <Row
-                    key={row.id}
-                    row={row}
-                    selected={selected.has(row.id)}
-                    onSelect={(on) =>
-                      setSelected((prev) => {
-                        const next = new Set(prev);
-                        if (on) next.add(row.id);
-                        else next.delete(row.id);
-                        return next;
-                      })
-                    }
-                    onOpen={() => setParams({ tx: row.id }, false)}
-                  />
-                ))}
-              </tbody>
-            </table>
-            {rows.length === 0 && (
-              <div className="flex flex-col items-center gap-1 px-6 py-14 text-center">
-                <p className="text-xl leading-7 text-text">
-                  {isPending
-                    ? "Loading transactions…"
-                    : isError
-                      ? "We couldn’t load your transactions"
-                      : query.search || filtered || query.type !== "all"
-                        ? "No matching transactions"
-                        : "No transactions yet"}
-                </p>
-                {!isPending && (
-                  <p className="text-md text-text">
-                    {isError
-                      ? "Please refresh to try again."
-                      : query.search || filtered || query.type !== "all"
-                        ? "Try another search, tab or filter."
-                        : "Salary credits, wallet allocations and transfers will show here."}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {data && data.total > 0 && (
-            <Pagination
-              page={query.page}
-              pageSize={PAGE_SIZE}
-              total={data.total}
-              itemLabel="activity entries"
-              onPageChange={(page) => setParams({ page }, false)}
-              className="px-2.5 py-1.5"
-            />
-          )}
-        </section>
+              <LedgerTabs
+                label="Transaction type"
+                options={TABS}
+                value={query.type as Tab}
+                onChange={(type) => setParams({ type })}
+              />
+            </>
+          }
+        />
       </div>
 
       <TransactionDetailsDialog id={openId} onClose={() => setParams({ tx: null }, false)} />
     </>
-  );
-}
-
-/** Figma "Select transaction": 14 px, radius 3, #E4E4E4. */
-const CHECKBOX =
-  "relative z-[1] size-3.5 rounded-[3px] border-card-border-soft shadow-none [&_svg]:size-2.5";
-
-function Row({
-  row,
-  selected,
-  onSelect,
-  onOpen,
-}: {
-  row: Transaction;
-  selected: boolean;
-  onSelect: (on: boolean) => void;
-  onOpen: () => void;
-}) {
-  const kind = transactionKind(row);
-  const when = transactionDateTime(row.createdAt);
-  const name = transactionName(row);
-  return (
-    <tr
-      data-selected={selected || undefined}
-      className="relative h-[50px] border-b border-card-border-soft text-sm leading-[17px] text-text last:border-0 hover:bg-ink-50 data-[selected]:bg-kyc-tint/40"
-    >
-      <td className="pl-3.5">
-        <Checkbox
-          aria-label={`Select ${row.reference ?? name}`}
-          checked={selected}
-          onCheckedChange={(on) => onSelect(on === true)}
-          className={CHECKBOX}
-        />
-      </td>
-      <td className="pl-7 whitespace-nowrap">
-        {/* The whole row opens the details; the reference is the accessible control. */}
-        <button
-          type="button"
-          onClick={onOpen}
-          className="cursor-pointer text-left after:absolute after:inset-0 focus-visible:outline-none"
-        >
-          {row.reference ?? "—"}
-          <span className="sr-only">, open details for {name}</span>
-        </button>
-      </td>
-      <td>
-        <span className="flex items-center gap-3.5 pr-4">
-          <DestinationIcon kind={kind} />
-          <span title={name} className="max-w-[210px] truncate">
-            {name}
-          </span>
-        </span>
-      </td>
-      <td>
-        <CategoryChip name={categoryLabel(row)} />
-      </td>
-      <td className="whitespace-nowrap">
-        {when ? (
-          <>
-            {when.date} <span aria-hidden="true">|</span>
-            <span className="sr-only">at</span> {when.time}
-          </>
-        ) : (
-          "—"
-        )}
-      </td>
-      <td>
-        <StatusBadge status={row.status} />
-      </td>
-      <td className={cn("font-medium whitespace-nowrap tabular-nums", KIND_TONE[kind].text)}>
-        {signedAmount(row)}
-      </td>
-      <td className="pr-4 text-right">
-        <ArrowRight2 size={18} aria-hidden="true" className="inline text-text" />
-      </td>
-    </tr>
   );
 }
 

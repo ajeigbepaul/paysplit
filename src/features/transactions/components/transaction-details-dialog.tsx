@@ -76,7 +76,7 @@ const STATUS_COLOURS: Record<string, { text: string; background: string }> = {
  * "Export" (Figma): downloads the receipt as a PNG drawn from the record shown
  * (PRD FR-23: "download or share available receipts"), with no print dialog.
  */
-async function downloadReceipt(tx: TransactionDetail) {
+export async function downloadReceipt(tx: TransactionDetail) {
   const status = mapTransactionStatus(tx.status);
   const colours = STATUS_COLOURS[status] ?? STATUS_COLOURS.reversed!;
   const blob = await receiptPng({

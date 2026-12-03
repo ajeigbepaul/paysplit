@@ -56,6 +56,10 @@ export const beneficiarySchema = z.looseObject({
   id: idSchema,
   accountName: z.string().optional(),
   accountNumber: z.string().optional(),
+  /** "*****5454" in lists (live, A32). */
+  maskedAccountNumber: optionalText,
+  /** Next expected split, e.g. "2026-12-27" (live). */
+  nextSplitDate: optionalText,
   bankCode: z.string().optional(),
   bankName: z.string().optional(),
   categoryId: optionalText,
@@ -64,6 +68,7 @@ export const beneficiarySchema = z.looseObject({
   status: z.string().optional(),
   totalAllocated: nullableKobo,
   rule: linkedRuleSchema.nullable().optional(),
+  linkedRule: linkedRuleSchema.nullable().optional(),
   createdAt: z.string().optional(),
 });
 

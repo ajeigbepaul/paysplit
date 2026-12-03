@@ -22,7 +22,8 @@ import {
   saveIncomeAction,
 } from "@/features/setup/actions";
 import { SUGGESTED_PRIORITIES } from "@/features/split-rules/schemas";
-import { ACCENT_COLORS, type AccentColor } from "@/features/wallets/schemas";
+import { updateWalletAction } from "@/features/wallets/actions";
+import { ACCENT_COLORS, type AccentColor, type Wallet } from "@/features/wallets/schemas";
 import type { ActionResult } from "@/lib/api/action";
 import { formatKobo, type Kobo } from "@/lib/money";
 import { cn } from "@/lib/utils/cn";
@@ -179,21 +180,36 @@ export function WalletStep({
   title = "Create First Wallet",
   backLabel = "Go Back",
   submitLabel = "Next",
+  initial,
+  secondarySubmits = false,
 }: {
   categories: SetupData["categories"];
   /** The user already has a wallet: an empty form may simply continue. */
   done: boolean;
   onBack: () => void;
-  onNext: (walletId?: string) => void;
+  /** `intent` is "save" for the secondary submit (Figma "Save"), else "next". */
+  onNext: (walletId?: string, intent?: "save" | "next") => void;
   title?: string;
   backLabel?: string;
   submitLabel?: string;
+  /** Edit mode: prefill from this wallet and `PATCH` it instead of creating one. */
+  initial?: Wallet;
+  /** The secondary button also saves (Figma "Save" / "Create Rule") instead of going back. */
+  secondarySubmits?: boolean;
 }) {
-  const [name, setName] = useState("");
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
-  const [target, setTarget] = useState("");
-  const [noTarget, setNoTarget] = useState(false);
-  const [accentColor, setAccent] = useState<AccentColor>("green");
+  const [name, setName] = useState(initial?.name ?? "");
+  const [categoryId, setCategoryId] = useState(
+    initial?.category?.id ?? initial?.categoryId ?? categories[0]?.id ?? "",
+  );
+  const [target, setTarget] = useState(
+    initial?.targetAmount ? nairaText(initial.targetAmount) : "",
+  );
+  const [noTarget, setNoTarget] = useState(Boolean(initial && !initial.targetAmount));
+  const [accentColor, setAccent] = useState<AccentColor>(
+    (ACCENT_COLORS as readonly string[]).includes(initial?.accentColor ?? "")
+      ? (initial?.accentColor as AccentColor)
+      : "green",
+  );
   const [result, setResult] = useState<Result>(null);
   const [pending, startTransition] = useTransition();
 
@@ -202,18 +218,19 @@ export function WalletStep({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        const intent =
+          (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "save"
+            ? "save"
+            : "next";
         // Already have a wallet and left the form empty: just move on.
-        if (done && !name.trim()) return onNext();
+        if (done && !name.trim()) return onNext(undefined, intent);
         startTransition(async () => {
-          const res = await createWalletAction({
-            name,
-            categoryId,
-            accentColor,
-            targetAmount: target,
-            noTarget,
-          });
+          const fields = { name, categoryId, accentColor, targetAmount: target, noTarget };
+          const res = initial
+            ? await updateWalletAction({ id: initial.id, ...fields })
+            : await createWalletAction(fields);
           setResult(res);
-          if (res.ok) onNext(res.data.id);
+          if (res.ok) onNext(res.data.id, intent);
         });
       }}
     >
@@ -290,9 +307,15 @@ export function WalletStep({
         </div>
       </StepBody>
       <StepFooter>
-        <SecondaryButton onClick={onBack} disabled={pending}>
-          {backLabel}
-        </SecondaryButton>
+        {secondarySubmits ? (
+          <SecondaryButton type="submit" value="save" disabled={pending}>
+            {backLabel}
+          </SecondaryButton>
+        ) : (
+          <SecondaryButton onClick={onBack} disabled={pending}>
+            {backLabel}
+          </SecondaryButton>
+        )}
         <PrimaryButton loading={pending}>{submitLabel}</PrimaryButton>
       </StepFooter>
     </form>
@@ -313,10 +336,20 @@ export function BeneficiaryStep({
   data,
   onBack,
   onNext,
+  title = "Create First Recipient/Beneficiary",
+  backLabel = "Go Back",
+  submitLabel = "Create Split Rule",
+  secondarySubmits = false,
 }: {
-  data: SetupData;
+  data: Pick<SetupData, "categories" | "banks" | "checklist">;
   onBack: () => void;
-  onNext: (beneficiaryId?: string) => void;
+  /** `intent` is "save" for the secondary submit (Figma "Save"), else "next". */
+  onNext: (beneficiaryId?: string, intent?: "save" | "next") => void;
+  title?: string;
+  backLabel?: string;
+  submitLabel?: string;
+  /** The secondary button also saves (Figma "Save" / "Create Rule"). */
+  secondarySubmits?: boolean;
 }) {
   const [bankCode, setBankCode] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
@@ -362,7 +395,11 @@ export function BeneficiaryStep({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (done && !accountNumber) return onNext();
+        const intent =
+          (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "save"
+            ? "save"
+            : "next";
+        if (done && !accountNumber) return onNext(undefined, intent);
         startTransition(async () => {
           const res = await createBeneficiaryAction({
             bankCode,
@@ -371,11 +408,11 @@ export function BeneficiaryStep({
             narration: narration.trim() || undefined,
           });
           setResult(res);
-          if (res.ok) onNext(res.data.id);
+          if (res.ok) onNext(res.data.id, intent);
         });
       }}
     >
-      <StepBody title="Create First Recipient/Beneficiary">
+      <StepBody title={title}>
         {done && (
           <p className="-mt-2 text-sm text-text-table-header">
             You already have a beneficiary. Add another, or continue to your split rule.
@@ -454,11 +491,17 @@ export function BeneficiaryStep({
         </div>
       </StepBody>
       <StepFooter>
-        <SecondaryButton onClick={onBack} disabled={pending}>
-          Go Back
-        </SecondaryButton>
+        {secondarySubmits ? (
+          <SecondaryButton type="submit" value="save" disabled={pending}>
+            {backLabel}
+          </SecondaryButton>
+        ) : (
+          <SecondaryButton onClick={onBack} disabled={pending}>
+            {backLabel}
+          </SecondaryButton>
+        )}
         <PrimaryButton loading={pending} disabled={lookup.state === "loading"}>
-          Create Split Rule
+          {submitLabel}
         </PrimaryButton>
       </StepFooter>
     </form>
@@ -473,15 +516,23 @@ export function RuleStep({
   data,
   created,
   onDone,
+  title = "Create First Split Rule",
+  submitLabel = "Complete Setup & Launch Dashboard",
 }: {
-  data: SetupData;
+  data: Pick<SetupData, "wallets" | "beneficiaries" | "checklist">;
   created: { walletId?: string; beneficiaryId?: string };
+  title?: string;
+  submitLabel?: string;
   onDone: () => void;
 }) {
   const [name, setName] = useState("");
   const [priority, setPriority] = useState("10");
   const [destinationType, setDestinationType] = useState<"wallet" | "beneficiary">(
-    data.wallets.length > 0 || data.beneficiaries.length === 0 ? "wallet" : "beneficiary",
+    created.beneficiaryId
+      ? "beneficiary"
+      : created.walletId || data.wallets.length > 0 || data.beneficiaries.length === 0
+        ? "wallet"
+        : "beneficiary",
   );
   const [walletId, setWalletId] = useState(created.walletId ?? data.wallets[0]?.id ?? "");
   const [beneficiaryId, setBeneficiaryId] = useState(
@@ -524,7 +575,7 @@ export function RuleStep({
         });
       }}
     >
-      <StepBody title="Create First Split Rule">
+      <StepBody title={title}>
         {done && (
           <p className="-mt-2 text-sm text-text-table-header">
             You already have a split rule. Add another, or finish to open your dashboard.
@@ -636,7 +687,7 @@ export function RuleStep({
         </div>
       </StepBody>
       <StepFooter>
-        <PrimaryButton loading={pending}>Complete Setup &amp; Launch Dashboard</PrimaryButton>
+        <PrimaryButton loading={pending}>{submitLabel}</PrimaryButton>
       </StepFooter>
     </form>
   );
