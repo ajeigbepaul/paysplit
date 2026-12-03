@@ -53,7 +53,7 @@ function FormError({ result }: { result: Result }) {
 function StepBody({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-5 px-6 pt-7 pb-8">
-      <h3 className="text-lg leading-7 font-medium text-text">{title}</h3>
+      {title && <h3 className="text-lg leading-7 font-medium text-text">{title}</h3>}
       {children}
     </div>
   );
@@ -70,13 +70,13 @@ function SecondaryButton(props: React.ComponentProps<typeof Button>) {
       type="button"
       variant="outline"
       {...props}
-      className="text-base h-15! min-w-0 flex-1 rounded-lg border border-border-input bg-white font-normal text-neutral-text hover:bg-ink-50"
+      className="h-15! min-w-0 flex-1 rounded-lg border border-border-input bg-white text-md font-normal text-neutral-text hover:bg-ink-50"
     />
   );
 }
 
 function PrimaryButton(props: React.ComponentProps<typeof Button>) {
-  return <Button type="submit" {...props} className="text-base h-15! min-w-0 flex-1 rounded-lg" />;
+  return <Button type="submit" {...props} className="h-15! min-w-0 flex-1 rounded-lg text-md" />;
 }
 
 function ordinal(day: number) {
@@ -172,22 +172,30 @@ export function IncomeStep({ data, onNext }: { data: SetupData; onNext: () => vo
 const ACCENT_LABEL = (color: string) => color.charAt(0).toUpperCase() + color.slice(1);
 
 export function WalletStep({
-  data,
+  categories,
+  done,
   onBack,
   onNext,
+  title = "Create First Wallet",
+  backLabel = "Go Back",
+  submitLabel = "Next",
 }: {
-  data: SetupData;
+  categories: SetupData["categories"];
+  /** The user already has a wallet: an empty form may simply continue. */
+  done: boolean;
   onBack: () => void;
   onNext: (walletId?: string) => void;
+  title?: string;
+  backLabel?: string;
+  submitLabel?: string;
 }) {
   const [name, setName] = useState("");
-  const [categoryId, setCategoryId] = useState(data.categories[0]?.id ?? "");
+  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [target, setTarget] = useState("");
   const [noTarget, setNoTarget] = useState(false);
   const [accentColor, setAccent] = useState<AccentColor>("green");
   const [result, setResult] = useState<Result>(null);
   const [pending, startTransition] = useTransition();
-  const done = data.checklist.wallet;
 
   return (
     <form
@@ -209,7 +217,7 @@ export function WalletStep({
         });
       }}
     >
-      <StepBody title="Create First Wallet">
+      <StepBody title={title}>
         {done && (
           <p className="-mt-2 text-sm text-text-table-header">
             You already have a wallet. Add another, or select Next to continue.
@@ -231,7 +239,7 @@ export function WalletStep({
             <Select
               value={categoryId}
               onValueChange={setCategoryId}
-              options={data.categories.map((c) => ({ value: c.id, label: c.name }))}
+              options={categories.map((c) => ({ value: c.id, label: c.name }))}
               placeholder="Select a category"
               className={FIELD}
             />
@@ -283,9 +291,9 @@ export function WalletStep({
       </StepBody>
       <StepFooter>
         <SecondaryButton onClick={onBack} disabled={pending}>
-          Go Back
+          {backLabel}
         </SecondaryButton>
-        <PrimaryButton loading={pending}>Next</PrimaryButton>
+        <PrimaryButton loading={pending}>{submitLabel}</PrimaryButton>
       </StepFooter>
     </form>
   );
@@ -408,7 +416,7 @@ export function BeneficiaryStep({
                   className={FIELD}
                 />
               </FormField>
-              <p aria-live="polite" className="text-base min-h-6">
+              <p aria-live="polite" className="min-h-6 text-md">
                 {lookup.state === "loading" && (
                   <span className="text-sm text-text-table-header">Checking account name…</span>
                 )}

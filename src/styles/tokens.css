@@ -148,6 +148,12 @@
   --color-setup-step-border: #c8c8c8; /* Figma setup stepper: upcoming tile border + icon */
   --color-setup-connector: #e4e4e4; /* Figma setup stepper: upcoming connector */
   --color-account-resolved: #11b01e; /* Figma "Ali Dabbs ✓" resolved account name */
+  --color-growth: #11b01e; /* Figma dashboard: "72% of Salary", "+18%", "28% Left" */
+  --color-decline: #e65d48; /* Figma chart tooltip: falling amount */
+  --color-text-footnote: #7c7c7c; /* Figma "Showing 5 of 7 activity entries" */
+  --color-search-placeholder: #60635f; /* Figma dashboard search placeholder */
+  --color-onboarding-text: #101010; /* Figma onboarding banner body */
+  --color-notification-dot: #17415d; /* Figma hero carousel: inactive dot */
   --color-breadcrumb-separator: #bec2cc;
   --color-breadcrumb-current: #727a90;
   /* Figma "Welcome to PaySplit" step cards */

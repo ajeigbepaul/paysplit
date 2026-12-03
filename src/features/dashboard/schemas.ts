@@ -9,50 +9,94 @@ import { onboardingSchema } from "@/features/onboarding/schemas";
  * so everything is optional and the UI must render a section only when its data parses.
  */
 
-export const partitionSliceSchema = z.looseObject({
-  name: z.string().optional(),
-  label: z.string().optional(),
-  destinationType: z.string().optional(),
-  amount: nullableKobo,
-  percent: z.number().nullable().optional(),
-  accentColor: optionalText,
-});
-
-export const nextSplitRunSchema = z.looseObject({
-  date: optionalText,
-  expectedAmount: nullableKobo,
-  paydayDay: z.number().int().min(1).max(31).nullable().optional(),
-});
-
-export const dashboardSummarySchema = z.looseObject({
+const salaryAccountSummarySchema = z.looseObject({
+  status: optionalText,
+  accountNumber: optionalText,
+  maskedAccountNumber: optionalText,
+  accountName: optionalText,
+  bankName: optionalText,
+  accounts: z
+    .array(
+      z.looseObject({
+        bankName: optionalText,
+        accountNumber: optionalText,
+        accountName: optionalText,
+      }),
+    )
+    .nullable()
+    .optional(),
+  actionRequired: optionalText,
   balance: nullableKobo,
-  salaryAccountStatus: optionalText,
-  splitAllocation: z
+});
+
+/**
+ * `GET /dashboard/summary`, recorded from the sandbox 2026-12-03 (A30): salary account,
+ * income, split allocation, wallets total, next split run, partition and onboarding.
+ */
+export const dashboardSummarySchema = z.looseObject({
+  firstName: optionalText,
+  tier: z.number().int().nullable().optional(),
+  salaryAccount: salaryAccountSummarySchema.nullable().optional(),
+  income: z
     .looseObject({
-      totalAllocated: nullableKobo,
-      monthlySalary: nullableKobo,
-      remainder: nullableKobo,
-      percent: z.number().nullable().optional(),
+      employerName: optionalText,
+      monthlyAmount: nullableKobo,
+      paydayDay: z.number().int().nullable().optional(),
+      paydayLabel: optionalText,
+      nextPayday: optionalText,
     })
     .nullable()
     .optional(),
-  walletsTotal: nullableKobo,
-  walletCount: z.number().int().optional(),
-  nextSplitRun: nextSplitRunSchema.nullable().optional(),
-  partition: z.array(partitionSliceSchema).optional(),
+  splitAllocation: z
+    .looseObject({
+      amount: nullableKobo,
+      activeRules: z.number().int().nullable().optional(),
+      percentOfSalary: z.number().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  wallets: z
+    .looseObject({
+      total: nullableKobo,
+      activeCount: z.number().int().nullable().optional(),
+      withTargetCount: z.number().int().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  nextSplitRun: z
+    .looseObject({ date: optionalText, fundStatus: optionalText })
+    .nullable()
+    .optional(),
+  partition: z
+    .looseObject({
+      baselineSalary: nullableKobo,
+      toWallets: nullableKobo,
+      toBeneficiaries: nullableKobo,
+      remaining: nullableKobo,
+      remainingPercent: z.number().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+  unreadNotifications: z.number().int().nullable().optional(),
   onboarding: onboardingSchema.optional(),
 });
 
 export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;
 
-/** One cash-flow bucket: `YYYY-MM` (monthly) or `YYYY-MM-DD` (daily) (A20). */
+/**
+ * One cash-flow bucket: `YYYY-MM` (monthly) or `YYYY-MM-DD` (daily) (A20). Live keys:
+ * `inflow`, `toWallets`, `toBeneficiaries`, `movedBack` (kobo).
+ */
 export const cashFlowBucketSchema = z.looseObject({
   period: z.string().optional(),
   date: z.string().optional(),
   month: z.string().optional(),
   label: z.string().optional(),
-  salary: nullableKobo,
   inflow: nullableKobo,
+  toWallets: nullableKobo,
+  toBeneficiaries: nullableKobo,
+  movedBack: nullableKobo,
+  salary: nullableKobo,
   allocated: nullableKobo,
   outflow: nullableKobo,
 });
@@ -61,7 +105,7 @@ export type CashFlowBucket = z.infer<typeof cashFlowBucketSchema>;
 
 /**
  * `GET /dashboard/cash-flow`. Accepts a bare bucket array or `{ buckets | data, granularity? }`,
- * normalised to `{ granularity?, buckets }`.
+ * normalised to `{ granularity?, buckets, totals?, monthOverMonth? }`.
  */
 export const cashFlowSchema = z.preprocess(
   (raw) => (Array.isArray(raw) ? { buckets: raw } : raw),
@@ -72,12 +116,23 @@ export const cashFlowSchema = z.preprocess(
       data: z.array(cashFlowBucketSchema).optional(),
       from: optionalText,
       to: optionalText,
+      totals: cashFlowBucketSchema.nullable().optional(),
+      monthOverMonth: z
+        .looseObject({
+          current: nullableKobo,
+          previous: nullableKobo,
+          changePercent: z.number().nullable().optional(),
+        })
+        .nullable()
+        .optional(),
     })
-    .transform(({ granularity, buckets, data, from, to }) => ({
+    .transform(({ granularity, buckets, data, from, to, totals, monthOverMonth }) => ({
       granularity,
       from,
       to,
       buckets: buckets ?? data ?? [],
+      totals: totals ?? null,
+      monthOverMonth: monthOverMonth ?? null,
     })),
 );
 

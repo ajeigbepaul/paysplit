@@ -80,7 +80,8 @@ export function SetupChecklistDialog({
         {step === "income" && <IncomeStep data={data} onNext={next} />}
         {step === "wallet" && (
           <WalletStep
-            data={data}
+            categories={data.categories}
+            done={data.checklist.wallet}
             onBack={back}
             onNext={(walletId) => {
               if (walletId) setCreated((c) => ({ ...c, walletId }));
@@ -145,7 +146,7 @@ function SetupStepper({ current, done }: { current: number; done: SetupData["che
             >
               <Icon size={24} variant="Bold" />
             </span>
-            <span className="text-base mt-2 leading-6 text-text">{title}</span>
+            <span className="mt-2 text-md leading-6 text-text">{title}</span>
             <span
               className={cn(
                 "text-xs leading-4",

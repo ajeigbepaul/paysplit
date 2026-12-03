@@ -380,42 +380,46 @@ export const splitRunDetail = {
 // Dashboard
 // ---------------------------------------------------------------------------
 
+/** `GET /dashboard/summary`, shaped like the sandbox response recorded 2026-12-03 (A30). */
 export const dashboardSummary = {
-  balance: 58_000_000,
-  salaryAccountStatus: "active",
-  splitAllocation: {
-    totalAllocated: 27_000_000,
-    monthlySalary: 85_000_000,
-    remainder: 58_000_000,
-    percent: 31.76,
+  firstName: "Ngozi",
+  tier: 2,
+  salaryAccount: {
+    status: "active",
+    accountNumber: "4009588624",
+    maskedAccountNumber: "*****8624",
+    bankName: "Wema bank",
+    accounts: [{ bankName: "Wema bank", accountNumber: "4009588624", accountName: "Ngozi" }],
+    actionRequired: null,
+    balance: 58_000_000,
+    currency: "NGN",
+    accountName: "Ngozi Okafor",
   },
-  walletsTotal: 25_500_000,
-  walletCount: 2,
-  nextSplitRun: { date: "2026-12-28", expectedAmount: 85_000_000, paydayDay: 28 },
-  partition: [
-    {
-      name: "Emergency Fund",
-      destinationType: "wallet",
-      amount: 17_000_000,
-      percent: 20,
-      accentColor: "green",
-    },
-    {
-      name: "NGOZI OKAFOR",
-      destinationType: "beneficiary",
-      amount: 10_000_000,
-      percent: 11.76,
-      accentColor: null,
-    },
-    { name: "Unallocated", amount: 58_000_000, percent: 68.24, accentColor: null },
-  ],
+  income: {
+    employerName: "Talent Nation",
+    monthlyAmount: 85_000_000,
+    paydayDay: 28,
+    paydayLabel: "28th",
+    nextPayday: "2026-12-28",
+  },
+  splitAllocation: { amount: 27_000_000, activeRules: 2, percentOfSalary: 31.76 },
+  wallets: { total: 25_500_000, activeCount: 2, withTargetCount: 1 },
+  nextSplitRun: { date: "2026-12-28", fundStatus: "unavailable" },
+  partition: {
+    baselineSalary: 85_000_000,
+    toWallets: 17_000_000,
+    toBeneficiaries: 10_000_000,
+    remaining: 58_000_000,
+    remainingPercent: 68.24,
+  },
+  unreadNotifications: 1,
 };
 
 /** `GET /dashboard/cash-flow` default: 9 monthly buckets (Apr–Dec 2026). */
 export const cashFlow = {
-  granularity: "monthly",
   from: "2026-04-01",
   to: "2026-12-02",
+  granularity: "month",
   buckets: [
     "2026-04",
     "2026-05",
@@ -428,9 +432,18 @@ export const cashFlow = {
     "2026-12",
   ].map((period, i) => ({
     period,
-    salary: i < 2 ? 0 : 85_000_000,
-    allocated: i < 2 ? 0 : i === 8 ? 0 : 27_000_000,
+    inflow: i < 2 ? 0 : 85_000_000,
+    toWallets: i < 2 || i === 8 ? 0 : 17_000_000,
+    toBeneficiaries: i < 2 || i === 8 ? 0 : 10_000_000,
+    movedBack: 0,
   })),
+  totals: {
+    inflow: 595_000_000,
+    toWallets: 102_000_000,
+    toBeneficiaries: 60_000_000,
+    movedBack: 0,
+  },
+  monthOverMonth: { current: 0, previous: 85_000_000, changePercent: -100 },
 };
 
 // ---------------------------------------------------------------------------
