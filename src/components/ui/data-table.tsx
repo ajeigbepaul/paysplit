@@ -90,7 +90,7 @@ export function DataTable<T>({
       )}
 
       {/* md and up: table */}
-      <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
+      <div className="relative hidden overflow-x-auto rounded-xl border border-border md:block">
         <table aria-busy={loading || undefined} className="w-full border-collapse text-sm">
           <caption className={cn(hideCaption ? "sr-only" : "pb-3 text-left text-md font-medium")}>
             {caption}

@@ -122,7 +122,7 @@ export function RecentActivity({ initial, limit }: { initial: Page | null; limit
 
       <div
         aria-busy={isFetching}
-        className="overflow-x-auto rounded-[20px] border border-card-border-soft bg-white"
+        className="relative overflow-x-auto rounded-[20px] border border-card-border-soft bg-white"
       >
         <table className="w-full min-w-[640px] text-left">
           <caption className="sr-only">Recent activity and splits</caption>

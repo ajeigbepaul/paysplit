@@ -44,10 +44,10 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-card-border-soft bg-surface-raised">
-      <div className="flex h-[63px] items-center justify-between gap-4 px-5 sm:px-9">
+      <div className="flex h-[63px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-9">
         <Link
           href="/dashboard"
-          className="flex w-[216px] shrink-0 items-center gap-[9px] text-md font-medium text-text"
+          className="flex shrink-0 items-center gap-[9px] text-md font-medium text-text md:w-[216px]"
         >
           <BrandMark />
           Paysplit
@@ -79,7 +79,7 @@ export function AppHeader({
           </ul>
         </nav>
 
-        <div className="flex w-[216px] shrink-0 items-center justify-end gap-3">
+        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:w-[216px]">
           <Link href={"/notifications" as Route} aria-label="Notifications" className={iconButton}>
             <Notification size={20} aria-hidden="true" />
           </Link>
@@ -88,7 +88,7 @@ export function AppHeader({
             type="button"
             aria-label="Search"
             aria-disabled="true"
-            className={cn(iconButton, "cursor-not-allowed")}
+            className={cn(iconButton, "hidden cursor-not-allowed sm:inline-flex")}
           >
             <SearchNormal1 size={20} aria-hidden="true" />
           </button>
@@ -111,6 +111,31 @@ export function AppHeader({
           </button>
         </div>
       </div>
+      {/* Below md the primary nav moves to a scrollable row under the bar (not in Figma, G-55). */}
+      <nav aria-label="Primary" className="border-t border-card-border-soft md:hidden">
+        <ul className="flex h-11 [scrollbar-width:none] items-stretch gap-1 overflow-x-auto px-2">
+          {NAV.map((item) => {
+            const active = item.match.some(
+              (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+            );
+            return (
+              <li key={item.href} className="flex shrink-0">
+                <Link
+                  href={item.href as Route}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex items-center px-3 text-sm whitespace-nowrap text-text",
+                    active &&
+                      "font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:bg-brand",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
       <AccountDialog
         open={accountOpen}
         onOpenChange={setAccountOpen}

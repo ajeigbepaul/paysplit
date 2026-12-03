@@ -331,7 +331,7 @@ function RulesTable({ onEdit }: { onEdit: (rule: SplitRule) => void }) {
 
       <div
         aria-busy={isFetching}
-        className="overflow-x-auto rounded-[20px] border border-card-border-soft bg-white"
+        className="relative overflow-x-auto rounded-[20px] border border-card-border-soft bg-white"
       >
         <table className="w-full min-w-[1000px] text-left">
           <caption className="sr-only">All salary rules, in priority order</caption>
