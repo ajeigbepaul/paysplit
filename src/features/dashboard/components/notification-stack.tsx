@@ -30,7 +30,9 @@ const EMPTY = "You’re all caught up. New splits and account updates will show 
  * their top-left corner and fade into the hero through layer opacity:
  * - front: 23 % glow on black, opacity 1
  * - second (3.1°): 55 % glow on black, opacity 0.35
- * - third (4.21°): 23 % glow on 24 % black, opacity 0.15
+ * - third (4.21°): 23 % glow on 24 % black. Figma's 0.15 vanishes over our hero, so it
+ *   is 0.4 with a faint edge (owner feedback, FIGMA-GAPS G-54).
+ * Back cards show their "View" header at the card's opacity; only the front shows text.
  */
 const DEPTH = [
   { transform: "translate(0px, 0px) rotate(0deg)", z: 30, base: 1, glow: 0.23, opacity: 1 },
@@ -46,7 +48,7 @@ const DEPTH = [
     z: 10,
     base: 0.24,
     glow: 0.23,
-    opacity: 0.15,
+    opacity: 0.4,
   },
 ] as const;
 
@@ -255,7 +257,8 @@ export function NotificationStack({ notifications }: { notifications: Notificati
               }}
               className={cn(
                 "absolute inset-0 flex origin-top-left touch-pan-y flex-col overflow-hidden rounded-[20px] p-5 select-none",
-                !isFront && "shadow-[0_0_1px_rgb(0_0_0/0.25)]",
+                !isFront &&
+                  "shadow-[0_0_1px_rgb(0_0_0/0.25),inset_0_0_0_1px_rgb(255_255_255/0.12)]",
                 !dragging &&
                   "transition-[transform,opacity] duration-[450ms] ease-out motion-reduce:transition-none",
                 isFront && cycle > 1 && "cursor-grab active:cursor-grabbing",
@@ -270,7 +273,10 @@ export function NotificationStack({ notifications }: { notifications: Notificati
               </div>
               <p
                 aria-live={isFront && paused ? "polite" : "off"}
-                className="relative mt-[42px] line-clamp-3 text-lg leading-[27px] text-white"
+                className={cn(
+                  "relative mt-[42px] line-clamp-3 text-lg leading-[27px] text-white transition-opacity duration-[450ms] motion-reduce:transition-none",
+                  !isFront && !isExiting && "opacity-0",
+                )}
               >
                 {body(card.notification)}
               </p>

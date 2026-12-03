@@ -15,6 +15,14 @@ const EnvSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
+  /** "Contact support" on Profile & Settings: a `mailto:` or https URL. Hidden when unset. */
+  SUPPORT_URL: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z
+      .string()
+      .regex(/^(mailto:|https:\/\/)\S+$/, "Use a mailto: or https:// URL")
+      .optional(),
+  ),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

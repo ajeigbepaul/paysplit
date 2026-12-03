@@ -14,7 +14,7 @@ import { StepHeading } from "./kyc-flow";
 import type { KycView } from "./types";
 
 /** "+234 803 456 7890" / "08034567890" → national digits without the trunk 0. */
-function nationalDigits(phone: string, dialCode: string): string {
+export function nationalDigits(phone: string, dialCode: string): string {
   const digits = phone.replace(/\D/g, "");
   const dial = dialCode.replace(/\D/g, "");
   const national =
