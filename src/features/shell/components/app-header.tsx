@@ -4,11 +4,12 @@ import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Notification, SearchNormal1 } from "iconsax-reactjs";
+import { SearchNormal1 } from "iconsax-reactjs";
 
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Avatar } from "@/components/ui/avatar";
 import { SignOutControl } from "@/features/auth/components/sign-out-control";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import { cn } from "@/lib/utils/cn";
 
 import { AccountDialog } from "./account-dialog";
@@ -80,9 +81,7 @@ export function AppHeader({
         </nav>
 
         <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:w-[216px]">
-          <Link href={"/notifications" as Route} aria-label="Notifications" className={iconButton}>
-            <Notification size={20} aria-hidden="true" />
-          </Link>
+          <NotificationBell className={iconButton} />
           {/* Global search has no API or design behaviour yet (FIGMA-GAPS G-23). */}
           <button
             type="button"
