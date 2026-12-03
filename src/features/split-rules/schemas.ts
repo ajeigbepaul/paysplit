@@ -24,7 +24,12 @@ export const ruleDestinationSchema = z.looseObject({
   id: idSchema.optional(),
   type: z.string().optional(),
   name: z.string().optional(),
+  /** Live: "House rent (wallet)" / "Name (Bank)" (A33). */
+  label: optionalText,
+  /** Live: the wallet's hex, null for beneficiaries (A33). */
+  color: optionalText,
   accentColor: z.string().optional(),
+  paused: z.boolean().optional(),
   accountNumber: optionalText,
   bankName: optionalText,
 });
@@ -40,10 +45,16 @@ export const splitRuleSchema = z.looseObject({
   method: z.string(),
   /** Kobo when `fixed`; percent (≤ 2 dp) when `percentage`. */
   value: z.number(),
+  /** Live: "₦500,000.00" or "20%" (A33). */
+  displayValue: optionalText,
   status: z.string(),
-  /** Amount at the current baseline, if the API projects it. */
+  /** Amount at the current baseline (live `plannedAmount`, A33). */
+  plannedAmount: nullableKobo,
   projectedAmount: nullableKobo,
+  /** Live: kobo split by this rule this calendar month (A33). */
+  allocatedThisMonth: nullableKobo,
   createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
 });
 
 export type SplitRule = z.infer<typeof splitRuleSchema>;
@@ -54,22 +65,41 @@ export const splitRulePageSchema = pageSchema(splitRuleSchema);
 export const allocationSegmentSchema = z.looseObject({
   ruleId: optionalText,
   name: z.string().optional(),
+  /** Live: the wallet or beneficiary name, shown in the legend (A33). */
+  destinationName: optionalText,
   amount: nullableKobo,
   percent: z.number().nullable().optional(),
+  /** Live `color` (hex or null); documented `accentColor`. */
+  color: optionalText,
   accentColor: optionalText,
   destinationType: z.string().optional(),
 });
 
-/** `GET /split-rules/summary`: baseline, total allocated, remainder, allocation bar. */
-export const splitRulesSummarySchema = z.looseObject({
-  monthlySalary: nullableKobo,
-  baseline: nullableKobo,
-  totalAllocated: nullableKobo,
-  remainder: nullableKobo,
-  allocatedPercent: z.number().nullable().optional(),
-  segments: z.array(allocationSegmentSchema).optional(),
-  activeRules: z.number().int().optional(),
-});
+/**
+ * `GET /split-rules/summary`: baseline, total allocated, remainder, allocation bar. Live
+ * names the baseline `baselineSalary` and adds `remainderPercent`, `overAllocated`,
+ * `toWallets` and `toBeneficiaries` (A33); the documented `monthlySalary` / `baseline`
+ * are folded into `baselineSalary`.
+ */
+export const splitRulesSummarySchema = z
+  .looseObject({
+    baselineSalary: nullableKobo,
+    monthlySalary: nullableKobo,
+    baseline: nullableKobo,
+    totalAllocated: nullableKobo,
+    remainder: nullableKobo,
+    allocatedPercent: z.number().nullable().optional(),
+    remainderPercent: z.number().nullable().optional(),
+    overAllocated: z.boolean().optional(),
+    toWallets: nullableKobo,
+    toBeneficiaries: nullableKobo,
+    segments: z.array(allocationSegmentSchema).optional(),
+    activeRules: z.number().int().optional(),
+  })
+  .transform((data) => ({
+    ...data,
+    baselineSalary: data.baselineSalary ?? data.baseline ?? data.monthlySalary ?? null,
+  }));
 
 export type SplitRulesSummary = z.infer<typeof splitRulesSummarySchema>;
 
@@ -146,6 +176,9 @@ export const updateSplitRuleRequestSchema = z
   .object({
     name: ruleFields.name.optional(),
     priority: ruleFields.priority.optional(),
+    destinationType: ruleFields.destinationType.optional(),
+    walletId: ruleFields.walletId,
+    beneficiaryId: ruleFields.beneficiaryId,
     method: ruleFields.method.optional(),
     value: ruleFields.value.optional(),
     status: ruleFields.status,

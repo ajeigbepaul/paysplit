@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { People, TickCircle, WalletMoney } from "iconsax-reactjs";
 
 import { Alert } from "@/components/ui/alert";
-import { AmountInput } from "@/components/ui/amount-input";
+import { AmountInput, formatNairaInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox } from "@/components/ui/combobox";
@@ -21,7 +21,8 @@ import {
   resolveAccountAction,
   saveIncomeAction,
 } from "@/features/setup/actions";
-import { SUGGESTED_PRIORITIES } from "@/features/split-rules/schemas";
+import { updateSplitRuleAction } from "@/features/split-rules/actions";
+import { SUGGESTED_PRIORITIES, type SplitRule } from "@/features/split-rules/schemas";
 import { updateWalletAction } from "@/features/wallets/actions";
 import { ACCENT_COLORS, type AccentColor, type Wallet } from "@/features/wallets/schemas";
 import type { ActionResult } from "@/lib/api/action";
@@ -518,31 +519,54 @@ export function RuleStep({
   onDone,
   title = "Create First Split Rule",
   submitLabel = "Complete Setup & Launch Dashboard",
+  initial,
 }: {
   data: Pick<SetupData, "wallets" | "beneficiaries" | "checklist">;
   created: { walletId?: string; beneficiaryId?: string };
   title?: string;
   submitLabel?: string;
+  /** Edit (reconfigure) this rule instead of creating one. */
+  initial?: SplitRule;
   onDone: () => void;
 }) {
-  const [name, setName] = useState("");
-  const [priority, setPriority] = useState("10");
+  const initialDestination = initial
+    ? {
+        walletId:
+          initial.walletId ??
+          (initial.destinationType === "wallet" ? initial.destination?.id : undefined),
+        beneficiaryId:
+          initial.beneficiaryId ??
+          (initial.destinationType === "beneficiary" ? initial.destination?.id : undefined),
+      }
+    : created;
+  const [name, setName] = useState(initial?.name ?? "");
+  const [priority, setPriority] = useState(String(initial?.priority ?? 10));
   const [destinationType, setDestinationType] = useState<"wallet" | "beneficiary">(
-    created.beneficiaryId
+    initialDestination.beneficiaryId
       ? "beneficiary"
-      : created.walletId || data.wallets.length > 0 || data.beneficiaries.length === 0
+      : initialDestination.walletId || data.wallets.length > 0 || data.beneficiaries.length === 0
         ? "wallet"
         : "beneficiary",
   );
-  const [walletId, setWalletId] = useState(created.walletId ?? data.wallets[0]?.id ?? "");
-  const [beneficiaryId, setBeneficiaryId] = useState(
-    created.beneficiaryId ?? data.beneficiaries[0]?.id ?? "",
+  const [walletId, setWalletId] = useState(
+    initialDestination.walletId ?? data.wallets[0]?.id ?? "",
   );
-  const [method, setMethod] = useState<"fixed" | "percentage">("fixed");
-  const [value, setValue] = useState("");
+  const [beneficiaryId, setBeneficiaryId] = useState(
+    initialDestination.beneficiaryId ?? data.beneficiaries[0]?.id ?? "",
+  );
+  const [method, setMethod] = useState<"fixed" | "percentage">(
+    initial?.method === "percentage" ? "percentage" : "fixed",
+  );
+  const [value, setValue] = useState(
+    initial
+      ? initial.method === "percentage"
+        ? String(initial.value)
+        : formatNairaInput(String(initial.value / 100), { symbol: true })
+      : "",
+  );
   const [result, setResult] = useState<Result>(null);
   const [pending, startTransition] = useTransition();
-  const done = data.checklist.splitRule;
+  const done = !initial && data.checklist.splitRule;
 
   const wallet = destinationType === "wallet";
   const destinations = wallet
@@ -562,14 +586,17 @@ export function RuleStep({
         event.preventDefault();
         if (done && !name.trim()) return onDone();
         startTransition(async () => {
-          const res = await createSplitRuleAction({
+          const fields = {
             name,
             priority,
             destinationType,
             ...(wallet ? { walletId } : { beneficiaryId }),
             method,
             value,
-          });
+          };
+          const res = initial
+            ? await updateSplitRuleAction({ id: initial.id, ...fields })
+            : await createSplitRuleAction(fields);
           setResult(res);
           if (res.ok) onDone();
         });
@@ -626,7 +653,7 @@ export function RuleStep({
                 icon: <DestinationIcon Icon={People} />,
               },
             ]}
-            className="[&_[id$=-desc]]:truncate"
+            className="font-dm [&_[id$=-desc]]:truncate"
           />
         </FormField>
 
