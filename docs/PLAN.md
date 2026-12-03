@@ -9,13 +9,13 @@
 - **Run Now** is built without a design (FIGMA-GAPS G-04), since the Project Scope and PRD both require a manual run.
 - **Deferred:** Split History waits for a design (FIGMA-GAPS G-03). Analytics has no design.
 - **Deployed:** https://paysplit-two.vercel.app (Vercel). Live check: pages load, signed-out routes redirect to login, security headers are sent, and the BFF rejects unauthenticated calls.
-- **Left:** the rest of Phase 10 (keyboard and axe pass on every route, end-to-end journey test, QA checklist) and the demo video.
+- **Left:** the rest of Phase 10 (keyboard and axe pass on every route, end-to-end journey test, QA checklist).
 
 ## Deliverables (Talent Nation checklist)
 
 - [x] **Public** GitHub repo with a README (setup, how to run, approach)
 - [x] Live URL on a free host (Vercel), pointed at the provided API: https://paysplit-two.vercel.app
-- [ ] 3–5 minute demo video
+- [x] Demo video in two parts: [Part 1](https://www.loom.com/share/018880d47c414cfab545e4677d2f0e8c), [Part 2](https://www.loom.com/share/e432e02190324ce6a4f1456e6fe63e30)
 - [x] Tool-choice writeup ([`docs/TOOLS.md`](TOOLS.md)). **Required.**
 
 ## Stack at a glance
